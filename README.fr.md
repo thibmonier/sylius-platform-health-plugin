@@ -9,7 +9,7 @@
 
 ## État
 
-Le plugin livre le **contrat, l'exécuteur, la page d'administration, un encart du tableau de bord, huit sondes d'environnement, sept sondes de données et un battement des tâches planifiées et une commande console (`tmonier:health:check`)** (versions et fin de support de PHP, Symfony et Sylius, extensions PHP, OPcache, mode debug, cache de l'application, dossiers inscriptibles ; connexion à la base, migrations en attente, dérive du schéma, croissance des tables, files Messenger, âge du plus ancien message, messages en échec ; commandes cron déclarées qui ne réussissent plus), ainsi qu'un rôle d'accès dédié et facultatif (`ROLE_PLATFORM_HEALTH_VIEW`). Les captures ci-dessous viennent de l'application de test : sa page liste aussi cinq sondes de démonstration qui vivent dans `tests/`, pas dans le paquet. Langues : français et anglais.
+Le plugin livre le **contrat, l'exécuteur, la page d'administration, un encart du tableau de bord, huit sondes d'environnement, sept sondes de données un battement des tâches planifiées, une commande console (`tmonier:health:check`) et un historique de 30 jours de chaque sonde (`tmonier:health:record`)** (versions et fin de support de PHP, Symfony et Sylius, extensions PHP, OPcache, mode debug, cache de l'application, dossiers inscriptibles ; connexion à la base, migrations en attente, dérive du schéma, croissance des tables, files Messenger, âge du plus ancien message, messages en échec ; commandes cron déclarées qui ne réussissent plus), ainsi qu'un rôle d'accès dédié et facultatif (`ROLE_PLATFORM_HEALTH_VIEW`). Les captures ci-dessous viennent de l'application de test : sa page liste aussi cinq sondes de démonstration qui vivent dans `tests/`, pas dans le paquet. Langues : français et anglais.
 
 ## La page d'administration
 
@@ -245,6 +245,29 @@ Sur un hébergeur qui ne donne qu'un shell, par exemple Railway :
 railway ssh
 php bin/console tmonier:health:check
 ```
+
+## Historique
+
+`tmonier:health:record` écrit le statut de chaque sonde à chaque exécution, pour que la page montre sous chaque sonde **les 30 derniers jours** : un avertissement qui dure empire-t-il, s'améliore-t-il, revient-il ? Visiter la page n'enregistre rien : le relevé est une commande, lancée par le cron de l'hébergeur.
+
+```cron
+# toutes les heures, à la minute 17
+17 * * * * cd /var/www/shop && php bin/console tmonier:health:record > /dev/null
+```
+
+```yaml
+# config/packages/tmonier_sylius_platform_health.yaml
+tmonier_sylius_platform_health:
+    history:
+        retention_days: 30   # jours de lignes conservés (défaut 30, au moins 1 : 0 est refusé à la compilation du conteneur)
+```
+
+- **Ce qui est relevé.** Une ligne par sonde et par exécution, toutes à la même date : l'identifiant, la catégorie, le statut et la date, dans la table `tmonier_platform_health_record`. **Jamais de résumé** (un résumé peut citer une version ou le nom d'une table). Environ 16 500 lignes pour 23 sondes relevées toutes les heures pendant 30 jours.
+- **Mesure.** La commande mesure comme `tmonier:health:check` : par l'exécuteur, **jamais par le cache partagé avec la page**. Une sonde qui lève une exception est relevée `unknown` et les autres sont relevées quand même (code de sortie 0). Si la base ne répond pas, aucune ligne n'est écrite, le message le dit et le code de sortie est **1** ; la cause va au journal seulement.
+- **Purge.** La même exécution supprime les lignes plus anciennes que `retention_days` : avec 30, les lignes d'il y a 30 jours sont gardées et celles d'il y a 31 jours sont supprimées.
+- **La frise.** Dépliez une sonde sur la page : 30 cases, une par jour, de J-29 à aujourd'hui, dans le fuseau de l'application. Une case porte le **pire** statut du jour (`critical`, puis `warning`, puis `unknown`, puis `ok`). Un jour sans aucun relevé est une case distincte, en pointillés, « Aucun relevé ». Chaque case est écrite (date et statut, en infobulle et pour les lecteurs d'écran) et chaque statut a sa propre forme : elle se lit sans la couleur. Elle est rendue par le serveur, sans JavaScript, et se déplie au clavier comme le détail de la sonde.
+- **Accès.** Celui de la page (`access.role`) : la page et son composant répondent 403 à qui n'a pas le rôle. L'historique n'est exposé ni en HTTP (`/health`) ni par `tmonier:health:check`. Une sonde retirée depuis n'a plus de frise ; ses lignes restent jusqu'à la purge.
+- **Mise à jour.** La table est créée par une migration du plugin : lancer `bin/console doctrine:migrations:migrate`. Tant qu'elle n'est pas lancée, la page n'affiche pas de frise et journalise la cause.
 
 ## Exposer la santé en HTTP
 
