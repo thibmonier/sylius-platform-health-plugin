@@ -91,7 +91,7 @@ final class TranslationRules
     {
         $violations = [];
         foreach ($catalogue as $key => $text) {
-            foreach (self::problems($key, $text, $locale) as $problem) {
+            foreach (self::problems($text, $locale) as $problem) {
                 $violations[] = $key . ': ' . $problem;
             }
         }
@@ -102,7 +102,7 @@ final class TranslationRules
     /**
      * @return list<string>
      */
-    private static function problems(string $key, string $text, string $locale): array
+    private static function problems(string $text, string $locale): array
     {
         $problems = [];
         $lowered = mb_strtolower($text);

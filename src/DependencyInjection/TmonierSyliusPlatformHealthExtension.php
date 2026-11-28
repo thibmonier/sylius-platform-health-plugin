@@ -20,7 +20,7 @@ final class TmonierSyliusPlatformHealthExtension extends Extension implements Pr
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{time_budget_ms: int, cache_ttl: int, access: array{role: string}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, environment: array{support_warning_days: int}, data: array{connection_warning_ms: int, messenger: array{pending_warning: int, oldest_warning_minutes: int, oldest_critical_minutes: int, failed_critical: int}, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}} $config */
+        /** @var array{time_budget_ms: int, cache_ttl: int, access: array{role: string}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, history: array{retention_days: int}, environment: array{support_warning_days: int}, data: array{connection_warning_ms: int, messenger: array{pending_warning: int, oldest_warning_minutes: int, oldest_critical_minutes: int, failed_critical: int}, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('tmonier_sylius_platform_health.time_budget_ms', $config['time_budget_ms']);
@@ -29,6 +29,7 @@ final class TmonierSyliusPlatformHealthExtension extends Extension implements Pr
         foreach ($config['http'] as $name => $value) {
             $container->setParameter('tmonier_sylius_platform_health.http.' . $name, $value);
         }
+        $container->setParameter('tmonier_sylius_platform_health.history.retention_days', $config['history']['retention_days']);
         $container->setParameter('tmonier_sylius_platform_health.environment.support_warning_days', $config['environment']['support_warning_days']);
         $container->setParameter('tmonier_sylius_platform_health.data.connection_warning_ms', $config['data']['connection_warning_ms']);
         $container->setParameter('tmonier_sylius_platform_health.data.table_growth', $config['data']['table_growth']);

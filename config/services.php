@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use Symfony\Component\HttpKernel\Kernel;
 use Tmonier\SyliusPlatformHealthPlugin\Console\HealthCheckCommand;
+use Tmonier\SyliusPlatformHealthPlugin\Console\RecordCommand;
+use Tmonier\SyliusPlatformHealthPlugin\History\DbalHealthRecordStore;
+use Tmonier\SyliusPlatformHealthPlugin\History\HistoryBuilder;
+use Tmonier\SyliusPlatformHealthPlugin\History\HistoryReader;
 use Tmonier\SyliusPlatformHealthPlugin\Data\ConnectionCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Data\DbalConnectionPinger;
 use Tmonier\SyliusPlatformHealthPlugin\Data\DbalTableRowEstimator;
@@ -347,5 +351,33 @@ return static function (Symfony\Component\DependencyInjection\Loader\Configurato
             param('tmonier_sylius_platform_health.scheduled_tasks.critical_beats'),
         ])
         ->autoconfigure()
+    ;
+
+    // Health history (US-309): written by tmonier:health:record, read by the page only; the commands go through DBAL.
+    $services->set('tmonier_sylius_platform_health.history.store', DbalHealthRecordStore::class)
+        ->args([service('doctrine.dbal.default_connection')])
+    ;
+
+    $services->set('tmonier_sylius_platform_health.history.builder', HistoryBuilder::class);
+
+    $services->set('tmonier_sylius_platform_health.history.reader', HistoryReader::class)
+        ->args([
+            service('tmonier_sylius_platform_health.history.store'),
+            service('tmonier_sylius_platform_health.history.builder'),
+            service('clock'),
+            service('logger'),
+        ])
+    ;
+
+    $services->set('tmonier_sylius_platform_health.console.record', RecordCommand::class)
+        ->args([
+            service('tmonier_sylius_platform_health.runner'),
+            service('tmonier_sylius_platform_health.history.store'),
+            service('clock'),
+            service('translator'),
+            service('logger'),
+            param('tmonier_sylius_platform_health.history.retention_days'),
+        ])
+        ->tag('console.command')
     ;
 };

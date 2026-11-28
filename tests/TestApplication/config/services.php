@@ -68,4 +68,6 @@ return static function (ContainerConfigurator $container): void {
     // US-296: a declared command to run, and the store of its heartbeat.
     $services->set(BeatCommand::class)->autoconfigure();
     $services->alias('tmonier_sylius_platform_health.test.heartbeat_store', 'tmonier_sylius_platform_health.scheduled_tasks.heartbeat_store')->public();
+    // US-309: the store of the history, to put rows in and read them back.
+    $services->alias('tmonier_sylius_platform_health.test.history_store', 'tmonier_sylius_platform_health.history.store')->public();
 };
