@@ -21,11 +21,16 @@ final readonly class HistoryReader
     ) {
     }
 
-    // @phpstan-ignore return.unusedType
     public function read(): ?HistoryByCheck
     {
-        $this->logger->debug('Skeleton.', ['store' => $this->store::class, 'builder' => $this->builder::class, 'clock' => $this->clock::class]);
+        $now = $this->clock->now();
 
-        return null;
+        try {
+            return $this->builder->build($this->store->since($this->builder->windowStart($now)), $now);
+        } catch (\Throwable $exception) {
+            $this->logger->error('The health history could not be read.', ['exception' => $exception]);
+
+            return null;
+        }
     }
 }

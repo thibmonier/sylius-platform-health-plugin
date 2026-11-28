@@ -10,4 +10,17 @@ enum HealthStatus: string
     case Warning = 'warning';
     case Critical = 'critical';
     case Unknown = 'unknown';
+
+    /**
+     * The order in which statuses are worse than each other: critical, then warning, then unknown, then ok.
+     */
+    public function severity(): int
+    {
+        return match ($this) {
+            self::Critical => 3,
+            self::Warning => 2,
+            self::Unknown => 1,
+            self::Ok => 0,
+        };
+    }
 }

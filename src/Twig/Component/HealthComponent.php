@@ -10,6 +10,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthSnapshot;
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthSnapshotProvider;
+use Tmonier\SyliusPlatformHealthPlugin\History\HistoryByCheck;
+use Tmonier\SyliusPlatformHealthPlugin\History\HistoryReader;
 use Tmonier\SyliusPlatformHealthPlugin\Security\PlatformHealthVoter;
 use Tmonier\SyliusPlatformHealthPlugin\Summary\HealthCategorySummary;
 use Tmonier\SyliusPlatformHealthPlugin\Summary\HealthSummaryBuilder;
@@ -34,6 +36,7 @@ final class HealthComponent
     public function __construct(
         private readonly HealthSnapshotProvider $provider,
         private readonly HealthSummaryBuilder $summaryBuilder,
+        private readonly HistoryReader $history,
     ) {
     }
 
@@ -47,6 +50,14 @@ final class HealthComponent
     public function getSnapshot(): HealthSnapshot
     {
         return $this->snapshot ??= $this->provider->snapshot($this->forceRefresh);
+    }
+
+    /**
+     * The strip of the last 30 days of each check; null when the history cannot be read (the page then draws no strip).
+     */
+    public function getHistory(): ?HistoryByCheck
+    {
+        return $this->history->read();
     }
 
     /**

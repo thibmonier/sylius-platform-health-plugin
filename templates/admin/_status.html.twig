@@ -21,3 +21,20 @@
 {% macro check(status) %}
     <span class="tph-status tph-status--{{ status }}" data-test-health-status-label>{{ _self.icon(status) }}<span>{{ ('tmonier_platform_health.status.' ~ status)|trans }}</span></span>
 {% endmacro %}
+
+{# One day of the strip of a check: the date and the status are written (visually hidden and in the tooltip) and the status has
+   its own shape, so the cell is read without colour. A day without record is a dashed cell, never a status. #}
+{% macro day(day) %}
+    {% set iso = day.date|date('Y-m-d', false) %}
+    {% set key = day.status is null ? 'none' : day.status.value %}
+    {% set label = day.status is null ? 'tmonier_platform_health.ui.history.none'|trans : ('tmonier_platform_health.status.' ~ key)|trans %}
+    {% set text = 'tmonier_platform_health.ui.history.cell'|trans({'%date%': iso, '%status%': label}) %}
+    <li class="tph-day tph-day--{{ key }}" title="{{ text }}" data-test-health-history-day="{{ iso }}" data-test-health-history-status="{{ key }}">
+        {% if day.status is null %}
+            <span aria-hidden="true">&ndash;</span>
+        {% else %}
+            {{ _self.icon(key) }}
+        {% endif %}
+        <span class="visually-hidden">{{ text }}</span>
+    </li>
+{% endmacro %}

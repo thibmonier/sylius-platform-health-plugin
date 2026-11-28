@@ -58,7 +58,7 @@ final class RecordCommandTest extends TestCase
         $store = new FakeRecordStore(unreachable: true);
         $tester = $this->tester($store, [$this->check('shop.a', HealthStatus::Ok)]);
 
-        $exitCode = $tester->execute([]);
+        $exitCode = $tester->execute([], ['capture_stderr_separately' => true]);
 
         self::assertSame(1, $exitCode);
         self::assertSame([], $store->rows);

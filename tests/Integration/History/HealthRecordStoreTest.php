@@ -139,7 +139,7 @@ final class HealthRecordStoreTest extends KernelTestCase
         $unreachable = new DbalHealthRecordStore(DriverManager::getConnection($params)); // @phpstan-ignore argument.type
 
         $tester = $this->commandOn($unreachable, [$this->okCheck()]);
-        $exitCode = $tester->execute([]);
+        $exitCode = $tester->execute([], ['capture_stderr_separately' => true]);
 
         self::assertSame(1, $exitCode);
         self::assertStringContainsString('relevé', $tester->getErrorOutput());

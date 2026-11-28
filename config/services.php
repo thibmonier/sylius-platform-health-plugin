@@ -96,6 +96,7 @@ return static function (Symfony\Component\DependencyInjection\Loader\Configurato
         ->args([
             service('tmonier_sylius_platform_health.snapshot_provider'),
             service('tmonier_sylius_platform_health.summary_builder'),
+            service('tmonier_sylius_platform_health.history.reader'),
         ])
         ->tag('sylius.live_component.admin', [
             'key' => 'tmonier_platform_health:summary',

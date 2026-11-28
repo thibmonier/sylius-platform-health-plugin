@@ -136,6 +136,38 @@
     .tph-status--unknown { background: var(--tph-unknown-bg); border-color: var(--tph-unknown-border); color: var(--tph-unknown-text); }
     .tph-status--unknown svg { color: var(--tph-unknown-icon); }
 
+    .tph-history {
+        gap: .25rem;
+        padding: 0;
+    }
+
+    .tph-day {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 1px solid;
+        border-radius: .25rem;
+    }
+
+    .tph-day svg {
+        width: 1rem;
+        height: 1rem;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .tph-day--ok { background: var(--tph-ok-bg); border-color: var(--tph-ok-border); color: var(--tph-ok-icon); }
+    .tph-day--warning { background: var(--tph-warning-bg); border-color: var(--tph-warning-border); color: var(--tph-warning-icon); }
+    .tph-day--critical { background: var(--tph-critical-bg); border-color: var(--tph-critical-border); color: var(--tph-critical-icon); }
+    .tph-day--unknown { background: var(--tph-unknown-bg); border-color: var(--tph-unknown-border); color: var(--tph-unknown-icon); }
+    .tph-day--none { background: transparent; border-color: var(--tph-muted); border-style: dashed; color: var(--tph-muted); }
+
     .tph-spinner {
         display: inline-block;
         width: 1em;

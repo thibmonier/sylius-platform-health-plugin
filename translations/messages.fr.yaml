@@ -96,6 +96,10 @@ tmonier_platform_health:
         summary: 'Statut global : %status% (%total% contrôles : %critical% critique, %warning% avertissement, %unknown% non mesurable, %ok% OK).'
         invalid_choice: 'Valeur "%value%" refusée pour %option%. Valeurs acceptées : %allowed%.'
         invalid_only: 'Aucun contrôle n''a l''identifiant "%value%".'
+        record:
+            recorded: '[0,1] %count% contrôle relevé|]1,Inf[ %count% contrôles relevés'
+            purged: '[0,1] %count% ligne purgée|]1,Inf[ %count% lignes purgées'
+            failed: 'Le relevé n''a pas été enregistré : la base de données ne répond pas ou la table de l''historique est absente (migration du plugin non exécutée ?). Détail dans les journaux.'
     ui:
         menu: Santé de la plateforme
         title: Santé de la plateforme
@@ -109,6 +113,10 @@ tmonier_platform_health:
         dashboard:
             critical: '{1} 1 catégorie critique|]1,Inf[ %count% catégories critiques'
             link: Voir le détail
+        history:
+            summary: 'Historique, 30 derniers jours'
+            cell: '%date% : %status%'
+            none: Aucun relevé
         column:
             check: Contrôle
             status: Statut

@@ -6,7 +6,6 @@ namespace Tmonier\SyliusPlatformHealthPlugin\Summary;
 
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCategory;
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCheckReport;
-use Tmonier\SyliusPlatformHealthPlugin\Health\HealthStatus;
 
 /**
  * Groups the reports by category. A category takes the worst status of its probes, in the order
@@ -32,7 +31,7 @@ final class HealthSummaryBuilder
             $summaries[] = $this->summarize($categoryReports);
         }
 
-        usort($summaries, fn (HealthCategorySummary $a, HealthCategorySummary $b): int => [$this->severity($b->status), $this->position($a)] <=> [$this->severity($a->status), $this->position($b)]);
+        usort($summaries, fn (HealthCategorySummary $a, HealthCategorySummary $b): int => [$b->status->severity(), $this->position($a)] <=> [$a->status->severity(), $this->position($b)]);
 
         return $summaries;
     }
@@ -42,7 +41,7 @@ final class HealthSummaryBuilder
      */
     private function summarize(array $reports): HealthCategorySummary
     {
-        usort($reports, fn (HealthCheckReport $a, HealthCheckReport $b): int => [$this->severity($b->result->status), $a->identifier] <=> [$this->severity($a->result->status), $b->identifier]);
+        usort($reports, fn (HealthCheckReport $a, HealthCheckReport $b): int => [$b->result->status->severity(), $a->identifier] <=> [$a->result->status->severity(), $b->identifier]);
 
         return new HealthCategorySummary($reports[0]->category, $reports[0]->result->status, $reports);
     }
@@ -50,15 +49,5 @@ final class HealthSummaryBuilder
     private function position(HealthCategorySummary $summary): int
     {
         return (int) array_search($summary->category, HealthCategory::cases(), true);
-    }
-
-    private function severity(HealthStatus $status): int
-    {
-        return match ($status) {
-            HealthStatus::Critical => 3,
-            HealthStatus::Warning => 2,
-            HealthStatus::Unknown => 1,
-            HealthStatus::Ok => 0,
-        };
     }
 }
