@@ -96,6 +96,10 @@ tmonier_platform_health:
         summary: 'Overall status: %status% (%total% checks: %critical% critical, %warning% warning, %unknown% not measurable, %ok% OK).'
         invalid_choice: 'Value "%value%" refused for %option%. Accepted values: %allowed%.'
         invalid_only: 'No check has the identifier "%value%".'
+        record:
+            recorded: '[0,1] %count% check recorded|]1,Inf[ %count% checks recorded'
+            purged: '[0,1] %count% row purged|]1,Inf[ %count% rows purged'
+            failed: 'The record was not written: the database does not answer or the history table is missing (migration of the plugin not run?). See the logs.'
     ui:
         menu: Platform health
         title: Platform health
@@ -109,6 +113,10 @@ tmonier_platform_health:
         dashboard:
             critical: '{1} 1 critical category|]1,Inf[ %count% critical categories'
             link: See the details
+        history:
+            summary: 'History, last 30 days'
+            cell: '%date%: %status%'
+            none: No record
         column:
             check: Check
             status: Status

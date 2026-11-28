@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Tmonier\SyliusPlatformHealthPlugin\Integration\Admin;
 
+use Symfony\Component\Translation\TranslatableMessage;
+use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCategory;
+use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCheckReport;
+use Tmonier\SyliusPlatformHealthPlugin\Health\HealthResult;
+use Tmonier\SyliusPlatformHealthPlugin\History\DbalHealthRecordStore;
+
 /**
  * access.role is ROLE_PLATFORM_HEALTH_VIEW (tests/TestApplication/config/dedicated_role.yaml). The kernel is built with
  * debug off so that its container does not share the cache of the default test application.
@@ -22,6 +28,9 @@ final class AccessControlDedicatedRoleTest extends AccessControlTestCase
 
     protected function tearDown(): void
     {
+        $connection = self::getContainer()->get('doctrine.dbal.default_connection');
+        \assert($connection instanceof \Doctrine\DBAL\Connection);
+        $connection->executeStatement('DELETE FROM ' . DbalHealthRecordStore::TABLE);
         parent::tearDown();
         if (null === $this->previousConfig) {
             unset($_SERVER['SYLIUS_TEST_APP_CONFIGS_TO_IMPORT']);
@@ -57,6 +66,25 @@ final class AccessControlDedicatedRoleTest extends AccessControlTestCase
 
         $this->client->request('POST', $request['url'] . '/refresh', ['data' => $request['data']]);
         self::assertResponseIsSuccessful();
+    }
+
+    public function testTheStripOfTheHistoryIsServedToTheRoleAndRefusedWithA403ToWhoDoesNotCarryIt(): void
+    {
+        $store = self::getContainer()->get('tmonier_sylius_platform_health.test.history_store');
+        self::assertInstanceOf(DbalHealthRecordStore::class, $store);
+        $store->record([new HealthCheckReport('shop.demo', HealthCategory::Shop, HealthResult::ok(new TranslatableMessage('Summary')), 1.0)], new \DateTimeImmutable());
+        $request = $this->componentRequestAs(['ROLE_ADMINISTRATION_ACCESS', 'ROLE_PLATFORM_HEALTH_VIEW']);
+
+        $this->client->request('POST', $request['url'], ['data' => $request['data']]);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('data-test-health-history="shop.demo"', (string) $this->client->getResponse()->getContent());
+
+        $this->logInAsAnotherClient(['ROLE_ADMINISTRATION_ACCESS']);
+        $this->client->request('GET', self::PAGE);
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', $request['url'], ['data' => $request['data']]);
+        self::assertResponseStatusCodeSame(403);
+        self::assertStringNotContainsString('data-test-health-history', (string) $this->client->getResponse()->getContent());
     }
 
     public function testAnAdministratorWithoutTheRoleIsRefusedThePageWithA403(): void

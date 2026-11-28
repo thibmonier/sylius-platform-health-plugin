@@ -12,6 +12,37 @@ use Tmonier\SyliusPlatformHealthPlugin\DependencyInjection\Configuration;
 
 final class ConfigurationTest extends TestCase
 {
+    public function testTheHistoryIsKeptThirtyDaysByDefault(): void
+    {
+        self::assertSame(['retention_days' => 30], $this->process([])['history']);
+    }
+
+    public function testOneDayIsTheShortestRetentionAndZeroIsRefused(): void
+    {
+        self::assertSame(1, $this->process(['history' => ['retention_days' => 1]])['history']['retention_days']);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->process(['history' => ['retention_days' => 0]]);
+    }
+
+    #[DataProvider('refusedRetentions')]
+    public function testARetentionBelowOneDayIsRefusedAtBoot(int $days): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/retention_days/');
+
+        $this->process(['history' => ['retention_days' => $days]]);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function refusedRetentions(): iterable
+    {
+        yield 'zero' => [0];
+        yield 'negative' => [-5];
+    }
+
     public function testTheAccessRoleDefaultsToTheRoleOfEveryAdministrator(): void
     {
         self::assertSame('ROLE_ADMINISTRATION_ACCESS', $this->process([])['access']['role']);
@@ -161,11 +192,11 @@ final class ConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{access: array{role: string}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}}
+     * @return array{access: array{role: string}, history: array{retention_days: int}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}}
      */
     private function process(array $config): array
     {
-        /** @var array{access: array{role: string}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}} $processed */
+        /** @var array{access: array{role: string}, history: array{retention_days: int}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}} $processed */
         $processed = (new Processor())->processConfiguration(new Configuration(), [$config]);
 
         return $processed;

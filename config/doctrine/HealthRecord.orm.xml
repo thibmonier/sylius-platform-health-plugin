@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping">
+
+    <!-- One row per check and per record (US-309); written through DBAL by DbalHealthRecordStore, purged by tmonier:health:record. -->
+    <entity name="Tmonier\SyliusPlatformHealthPlugin\Entity\HealthRecord" table="tmonier_platform_health_record">
+        <indexes>
+            <index name="idx_tmonier_platform_health_record_lookup" columns="identifier,recorded_at" />
+        </indexes>
+
+        <id name="id" column="id" type="integer">
+            <generator strategy="IDENTITY" />
+        </id>
+
+        <field name="identifier" column="identifier" type="string" length="64" />
+        <field name="category" column="category" type="string" length="32" />
+        <field name="status" column="status" type="string" length="16" />
+        <field name="recordedAt" column="recorded_at" type="datetime_immutable" />
+    </entity>
+
+</doctrine-mapping>

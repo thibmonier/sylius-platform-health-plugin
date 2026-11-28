@@ -52,6 +52,20 @@
                                             {% endif %}
                                         </td>
                                     </tr>
+                                    {% if history is defined and history is not null %}
+                                        <tr data-test-health-history-row>
+                                            <td colspan="4" class="pt-0">
+                                                <details data-test-health-history="{{ report.identifier }}">
+                                                    <summary>{{ 'tmonier_platform_health.ui.history.summary'|trans }}</summary>
+                                                    <ol class="tph-history list-unstyled d-flex flex-wrap mt-2 mb-0">
+                                                        {% for day in history.of(report.identifier) %}
+                                                            {{ status.day(day) }}
+                                                        {% endfor %}
+                                                    </ol>
+                                                </details>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
                                 {% endfor %}
                             </tbody>
                         </table>

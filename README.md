@@ -9,7 +9,7 @@
 
 ## Status
 
-The plugin ships the **contract, the runner, the administration page, a dashboard panel, eight environment probes, seven data probes and a heartbeat of the scheduled tasks and a console command (`tmonier:health:check`)** (PHP, Symfony and Sylius versions and end of support, PHP extensions, OPcache, debug mode, application cache, writable directories; database connection, pending migrations, schema drift, table growth, Messenger queues, age of the oldest message, failed messages; declared cron commands that no longer succeed), plus a dedicated, optional access role (`ROLE_PLATFORM_HEALTH_VIEW`). The screenshots below come from the test application: its page also lists five demonstration probes that live in `tests/`, not in the package. Languages: English and French.
+The plugin ships the **contract, the runner, the administration page, a dashboard panel, eight environment probes, seven data probes and a heartbeat of the scheduled tasks, a console command (`tmonier:health:check`) and a 30-day history of each probe (`tmonier:health:record`)** (PHP, Symfony and Sylius versions and end of support, PHP extensions, OPcache, debug mode, application cache, writable directories; database connection, pending migrations, schema drift, table growth, Messenger queues, age of the oldest message, failed messages; declared cron commands that no longer succeed), plus a dedicated, optional access role (`ROLE_PLATFORM_HEALTH_VIEW`). The screenshots below come from the test application: its page also lists five demonstration probes that live in `tests/`, not in the package. Languages: English and French.
 
 ## The administration page
 
@@ -245,6 +245,29 @@ On a host that only gives you a shell, for example Railway:
 railway ssh
 php bin/console tmonier:health:check
 ```
+
+## History
+
+`tmonier:health:record` writes the status of every probe once per run, so that the page can show under each probe **the last 30 days**: does a warning that lasts get worse, better, or come back? Nothing is recorded by visiting the page: the recording is a command, run by the cron of the host.
+
+```cron
+# every hour, at minute 17
+17 * * * * cd /var/www/shop && php bin/console tmonier:health:record > /dev/null
+```
+
+```yaml
+# config/packages/tmonier_sylius_platform_health.yaml
+tmonier_sylius_platform_health:
+    history:
+        retention_days: 30   # days of rows kept (default 30, at least 1: 0 is refused when the container is compiled)
+```
+
+- **What is recorded.** One row per probe and per run, all with the same date: the identifier, the category, the status and the date, in the `tmonier_platform_health_record` table. **Never a summary** (a summary can quote a version or the name of a table). About 16,500 rows for 23 probes recorded hourly over 30 days.
+- **Measure.** The command measures like `tmonier:health:check`: through the runner, **never through the cache shared with the page**. A probe that throws is recorded `unknown` and the others are recorded all the same (exit code 0). If the database does not answer, no row is written, the message says so and the exit code is **1**; the cause goes to the log only.
+- **Purge.** The same run deletes the rows older than `retention_days`: with 30, the rows of 30 days ago are kept and those of 31 days ago are deleted.
+- **The strip.** Unfold a probe on the page: 30 cells, one per day from 29 days ago to today, in the time zone of the application. A cell shows the **worst** status of the day (`critical`, then `warning`, then `unknown`, then `ok`). A day without any record is a distinct, dashed cell "No record". Each cell is written (date and status, as a tooltip and for screen readers) and each status has its own shape: it is read without colour. It is rendered by the server, without JavaScript, and unfolds with the keyboard like the detail of the probe.
+- **Access.** The same as the page (`access.role`): the page and its component answer 403 to who does not hold the role. The history is exposed neither over HTTP (`/health`) nor by `tmonier:health:check`. A probe removed since has no strip; its rows stay until the purge.
+- **Update.** The table is created by a migration of the plugin: run `bin/console doctrine:migrations:migrate`. Until it is run, the page shows no strip and logs the cause.
 
 ## Expose the health over HTTP
 
