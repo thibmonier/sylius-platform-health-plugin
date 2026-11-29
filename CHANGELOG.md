@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-28
+
 ### Added
 - History of the checks (US-309). Console command `tmonier:health:record`, for the cron of the host (hourly advised): it measures through the runner, never through the cache shared with the page, writes one row per check (identifier, category, status, date; never a summary) in the new `tmonier_platform_health_record` table, then purges the rows older than `history.retention_days` (the rows of 30 days ago are kept, those of 31 days are deleted). A check that throws is recorded `unknown` and the command exits 0; a database that does not answer writes no row and exits 1, the cause in the log only. `tmonier_sylius_platform_health.history.retention_days` (30 by default, at least 1: 0 is refused when the container is compiled).
 - Strip of the last 30 days under each check of the page, unfolded like the detail: one cell per day (from 29 days ago to today, in the time zone of the application) with the worst status of the day (`critical`, `warning`, `unknown`, `ok`), a distinct "No record" cell for a day without any, a text per cell (date and status) and a shape per status, so that it is read without colour. Rendered by the server, without JavaScript; same access as the page (`access.role`, 403 otherwise); no strip for a check that was removed, nor when the history cannot be read (migration not run). The history is exposed neither over HTTP nor by `tmonier:health:check`. English and French translations (`tmonier_platform_health.ui.history.*`, `tmonier_platform_health.console.record.*`); README (English and French) "History".
@@ -89,7 +91,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Shared short cache of the results (`cache_ttl`, 60 seconds by default, 0 disables it) and a "Refresh" action that ignores the cache and replaces it.
 - English and French translations of the page, README section and screenshots (the demonstration probes live in the test application).
 
-[Unreleased]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.2.1...v0.3.0
