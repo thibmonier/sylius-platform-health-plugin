@@ -44,9 +44,19 @@ final class EnvironmentChecksContractTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{class-string<HealthCheckInterface>}>
+     */
+    public static function checkClasses(): iterable
+    {
+        foreach (self::checks() as $name => [$class]) {
+            yield $name => [$class];
+        }
+    }
+
+    /**
      * @param class-string<HealthCheckInterface> $class
      */
-    #[DataProvider('checks')]
+    #[DataProvider('checkClasses')]
     public function testTheIdentifierIsALiteralNotBuiltFromAnything(string $class): void
     {
         $method = new \ReflectionMethod($class, 'identifier');
