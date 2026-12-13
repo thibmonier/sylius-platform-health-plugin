@@ -217,8 +217,10 @@ Le code se calcule sur les sondes retenues par les filtres.
 | au moins une `warning`, aucune `critical` | **1** |
 | au moins une `unknown`, aucune `critical` (une sonde qui ne mesure pas ne passe pas une porte de CI en silence) | **1** |
 | au moins une `critical`, quelles que soient les autres | **2** |
-| option invalide : `--category` inconnue, `--only` qui ne désigne aucune sonde, `--format` inconnu | **3**, avec un message qui nomme la valeur refusée |
+| option invalide : `--category` inconnue, `--only` qui ne désigne aucune sonde, `--format` inconnu, `--fail-on` inconnu | **3**, avec un message qui nomme la valeur refusée |
 | aucune sonde après des filtres valides (catégorie connue mais sans sonde) | **0**, avec le message « Aucun contrôle ne correspond à la sélection. » |
+
+`--fail-on=warning|critical` choisit le seuil (`warning` par défaut : le tableau ci-dessus, inchangé). Avec `--fail-on=critical`, une `warning` ou une `unknown` sort en **0** et seule une `critical` sort en **2** ; la sortie texte ou JSON reste complète, seul le code de sortie change. Le seuil porte sur les sondes retenues par les filtres : `--category=data --fail-on=critical` ignore une sonde `critical` d'une autre catégorie. Une valeur autre que `warning` ou `critical` sort en **3** et le message liste les valeurs acceptées.
 
 Le 3 est distinct du 2 à dessein : une faute de frappe dans un job de CI ne doit pas se lire comme « critique ». Une sonde qui lève une exception est `unknown` (donc 1) : l'exception va au journal de l'application, jamais à la sortie.
 
@@ -229,7 +231,7 @@ Le 3 est distinct du 2 à dessein : une faute de frappe dans un job de CI ne doi
 php bin/console tmonier:health:check --format=json > health.json || [ $? -eq 1 ]
 ```
 
-Pour n'échouer que sur `critical`, tolérer le 1 comme ci-dessus. Pour échouer sur tout ce qui n'est pas `ok`, retirer le `|| [ $? -eq 1 ]`.
+Pour n'échouer que sur `critical`, utiliser `--fail-on=critical` (ou tolérer le 1 comme ci-dessus). Pour échouer sur tout ce qui n'est pas `ok`, retirer le `|| [ $? -eq 1 ]`.
 
 ### Dans un cron
 

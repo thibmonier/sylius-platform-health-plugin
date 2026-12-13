@@ -49,6 +49,21 @@ final class HealthCheckCommandTest extends KernelTestCase
         self::assertSame(2, $this->tester()->execute(['--only' => ['shop.demo']]));
     }
 
+    public function testAnUnknownProbeExitsWithZeroWhenOnlyCriticalFails(): void
+    {
+        self::assertSame(0, $this->tester()->execute(['--only' => ['demo_webhooks.broken'], '--fail-on' => 'critical']));
+    }
+
+    public function testACriticalProbeStillExitsWithTwoWhenOnlyCriticalFails(): void
+    {
+        self::assertSame(2, $this->tester()->execute(['--only' => ['shop.demo'], '--fail-on' => 'critical']));
+    }
+
+    public function testAnUnknownFailOnExitsWithThree(): void
+    {
+        self::assertSame(3, $this->tester()->execute(['--fail-on' => 'foo']));
+    }
+
     public function testAnUnknownOnlyExitsWithThreeAndNamesTheValue(): void
     {
         $tester = $this->tester();
