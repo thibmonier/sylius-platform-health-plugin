@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- Six shop probes (US-300, EPIC-22), category `shop`: `shop.payment_methods`, `shop.shipping_methods`, `shop.locales`, `shop.currencies` (`critical`) and `shop.tax_zone`, `shop.tax_rates` (`warning`) for an **enabled** channel without an enabled payment method, an enabled non-archived shipping method, a locale, a currency, a default tax zone, or a tax rate for its default tax zone. One aggregated result per probe: the detail names the channels (five at most), the link opens the filtered administration grid, above 500 channels the summary says "More than 500" without counting. One read-only aggregated SQL query each through the new `ShopConfigurationReaderInterface` (DBAL implementation, no entity loaded, no `COUNT`; MySQL, MariaDB and PostgreSQL). English and French translations (`tmonier_platform_health.shop.*`); README (English and French) "Shop probes".
 - `--fail-on=warning|critical` for `tmonier:health:check` (US-320), the lowest status that fails the command. `warning` (default, without the option the contract is unchanged): a `warning` or an `unknown` exits 1, a `critical` exits 2. `critical`: a `warning` or an `unknown` exits 0 and only a `critical` exits 2; the text and JSON outputs stay complete. The threshold counts the probes retained by `--category` and `--only`. Any other value exits 3 and the message lists the accepted values. README (English and French) "Exit codes".
 
 ## [0.7.0] - 2026-11-28

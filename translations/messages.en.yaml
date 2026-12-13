@@ -80,6 +80,32 @@ tmonier_platform_health:
             not_yet: '%command%: no heartbeat yet.'
             never_ran: '%command% has never run since the recording started.'
             unavailable: 'The heartbeats of the scheduled tasks cannot be read: run the migrations of the plugin, see the log.'
+    shop:
+        channels: 'Channels: %channels%.'
+        payment_methods:
+            ok: 'Every enabled channel has an enabled payment method.'
+            some: '{1} One enabled channel has no enabled payment method.|]1,Inf] %count% enabled channels have no enabled payment method.'
+            over: 'More than %max% enabled channels have no enabled payment method.'
+        shipping_methods:
+            ok: 'Every enabled channel has an enabled shipping method.'
+            some: '{1} One enabled channel has no enabled shipping method.|]1,Inf] %count% enabled channels have no enabled shipping method.'
+            over: 'More than %max% enabled channels have no enabled shipping method.'
+        locales:
+            ok: 'Every enabled channel has a locale.'
+            some: '{1} One enabled channel has no locale.|]1,Inf] %count% enabled channels have no locale.'
+            over: 'More than %max% enabled channels have no locale.'
+        currencies:
+            ok: 'Every enabled channel has a currency.'
+            some: '{1} One enabled channel has no currency.|]1,Inf] %count% enabled channels have no currency.'
+            over: 'More than %max% enabled channels have no currency.'
+        tax_zone:
+            ok: 'Every enabled channel has a default tax zone.'
+            some: '{1} One enabled channel has no default tax zone.|]1,Inf] %count% enabled channels have no default tax zone.'
+            over: 'More than %max% enabled channels have no default tax zone.'
+        tax_rates:
+            ok: 'Every enabled channel has a tax rate for its default tax zone.'
+            some: '{1} One enabled channel has no tax rate for its default tax zone.|]1,Inf] %count% enabled channels have no tax rate for their default tax zone.'
+            over: 'More than %max% enabled channels have no tax rate for their default tax zone.'
     category:
         environment: Environment
         data: Data

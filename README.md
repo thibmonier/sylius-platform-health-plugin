@@ -143,6 +143,19 @@ Seven probes of the `data` category, registered by the plugin (nothing to declar
 | `data.messenger_oldest` | how long the oldest message has been waiting, read with `MIN(available_at)` on the table of a **Doctrine** transport | `ok`; `warning` beyond 15 min; `critical` beyond 1 h (no worker consumes the queue); `unknown` without a Doctrine transport |
 | `data.messenger_failed` | messages in the failure transports, and the transports that have none | `ok`; `warning` from one failed message (critical beyond 100); `warning` naming each transport **without a failure transport**, whose failed messages are lost |
 
+## Shop probes
+
+Six probes of the `shop` category, registered by the plugin (nothing to declare), **read-only**: one aggregated query each on the default Doctrine connection (never an entity loaded, never a `COUNT`), valid on MySQL, MariaDB and PostgreSQL. Only **enabled channels** are looked at. Each non-`ok` result is **one result per probe**: the detail names the channels (five at most, then "…"), the link opens the filtered administration grid, and above 500 channels the summary says "More than 500" without counting.
+
+| Identifier | An enabled channel without... | Status | Link |
+|---|---|---|---|
+| `shop.payment_methods` | an enabled payment method | `critical` | payment methods |
+| `shop.shipping_methods` | an enabled, non-archived shipping method | `critical` | shipping methods |
+| `shop.locales` | any locale | `critical` | channels |
+| `shop.currencies` | any currency | `critical` | channels |
+| `shop.tax_zone` | a default tax zone | `warning` | zones |
+| `shop.tax_rates` | a tax rate for its default tax zone | `warning` | tax rates |
+
 ```yaml
 # config/packages/tmonier_sylius_platform_health.yaml
 tmonier_sylius_platform_health:

@@ -26,6 +26,12 @@ final class PluginChecks
         'environment.cache_pool',
         'environment.writable_dirs',
         'scheduled_tasks.heartbeat',
+        'shop.payment_methods',
+        'shop.shipping_methods',
+        'shop.locales',
+        'shop.currencies',
+        'shop.tax_zone',
+        'shop.tax_rates',
     ];
 
     public static function ships(string $identifier): bool

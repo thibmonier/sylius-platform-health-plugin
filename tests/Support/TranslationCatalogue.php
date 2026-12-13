@@ -15,7 +15,9 @@ final class TranslationCatalogue
 {
     public const ROOT = 'tmonier_platform_health';
 
-    private const REFERENCE = '/' . self::ROOT . '\.(?:result|environment|data|scheduled_tasks|status|category|console|ui)(?:\.[a-z_]+)*\.?/';
+    private const REFERENCE = '/' . self::ROOT . '\.(?:result|environment|data|scheduled_tasks|shop|status|category|console|ui)(?:\.[a-z_]+)*\.?/';
+
+    private const SHOP_SUFFIXES = ['ok', 'some', 'over'];
 
     private const SUPPORT_PREFIX = self::ROOT . '.environment.support.';
 
@@ -80,6 +82,11 @@ final class TranslationCatalogue
     {
         if (!str_ends_with($reference, '.')) {
             return [$reference];
+        }
+
+        // The shop probes ask for "tmonier_platform_health.shop.<probe>." and the code appends the status (ShopIssue).
+        if (str_starts_with($reference, self::ROOT . '.shop.')) {
+            return array_map(static fn (string $suffix): string => $reference . $suffix, self::SHOP_SUFFIXES);
         }
 
         return match ($reference) {
