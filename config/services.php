@@ -25,6 +25,13 @@ use Tmonier\SyliusPlatformHealthPlugin\Environment\CachePoolCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\WritableDirsCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\AppDebugCheck;
 use Tmonier\SyliusPlatformHealthPlugin\ScheduledTasks\DbalHeartbeatStore;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\DbalShopConfigurationReader;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\CurrenciesCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\LocalesCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\PaymentMethodsCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\ShippingMethodsCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\TaxRatesCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\TaxZoneCheck;
 use Tmonier\SyliusPlatformHealthPlugin\ScheduledTasks\HeartbeatCheck;
 use Tmonier\SyliusPlatformHealthPlugin\ScheduledTasks\HeartbeatRecorder;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\EndOfSupportTable;
@@ -353,6 +360,25 @@ return static function (Symfony\Component\DependencyInjection\Loader\Configurato
         ])
         ->autoconfigure()
     ;
+
+    // Shop probes (US-300): one aggregated result per probe, read by aggregated SQL on the default connection, read-only.
+    $services->set('tmonier_sylius_platform_health.shop.configuration_reader', DbalShopConfigurationReader::class)
+        ->args([service('doctrine.dbal.default_connection')])
+    ;
+
+    foreach ([
+        'payment_methods' => PaymentMethodsCheck::class,
+        'shipping_methods' => ShippingMethodsCheck::class,
+        'locales' => LocalesCheck::class,
+        'currencies' => CurrenciesCheck::class,
+        'tax_zone' => TaxZoneCheck::class,
+        'tax_rates' => TaxRatesCheck::class,
+    ] as $name => $check) {
+        $services->set('tmonier_sylius_platform_health.shop.' . $name, $check)
+            ->args([service('tmonier_sylius_platform_health.shop.configuration_reader')])
+            ->autoconfigure()
+        ;
+    }
 
     // Health history (US-309): written by tmonier:health:record, read by the page only; the commands go through DBAL.
     $services->set('tmonier_sylius_platform_health.history.store', DbalHealthRecordStore::class)
