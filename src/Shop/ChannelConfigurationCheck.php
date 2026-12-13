@@ -15,8 +15,6 @@ use Tmonier\SyliusPlatformHealthPlugin\Health\HealthResult;
  */
 abstract readonly class ChannelConfigurationCheck implements HealthCheckInterface
 {
-    private const NAMED_CHANNELS = 5;
-
     public function __construct(
         private ShopConfigurationReaderInterface $reader,
     ) {
@@ -45,7 +43,7 @@ abstract readonly class ChannelConfigurationCheck implements HealthCheckInterfac
         return new HealthResult(
             $issue->severity(),
             $this->summary($issue, $affected),
-            new TranslatableMessage('tmonier_platform_health.shop.channels', ['%channels%' => $this->named($affected->names)]),
+            new TranslatableMessage('tmonier_platform_health.shop.channels', ['%channels%' => ChannelNames::listed($affected->names)]),
             $issue->action(),
         );
     }
@@ -57,15 +55,5 @@ abstract readonly class ChannelConfigurationCheck implements HealthCheckInterfac
         }
 
         return new TranslatableMessage($issue->translationPrefix() . 'some', ['%count%' => \count($affected->names)]);
-    }
-
-    /**
-     * @param list<string> $names
-     */
-    private function named(array $names): string
-    {
-        $listed = implode(', ', \array_slice($names, 0, self::NAMED_CHANNELS));
-
-        return \count($names) > self::NAMED_CHANNELS ? $listed . ' …' : $listed;
     }
 }
