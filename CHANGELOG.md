@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- `--fail-on=warning|critical` for `tmonier:health:check` (US-320), the lowest status that fails the command. `warning` (default, without the option the contract is unchanged): a `warning` or an `unknown` exits 1, a `critical` exits 2. `critical`: a `warning` or an `unknown` exits 0 and only a `critical` exits 2; the text and JSON outputs stay complete. The threshold counts the probes retained by `--category` and `--only`. Any other value exits 3 and the message lists the accepted values. README (English and French) "Exit codes".
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
