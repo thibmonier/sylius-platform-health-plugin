@@ -44,10 +44,10 @@ final class HealthCheckContainerTest extends TestCase
         );
     }
 
-    public function testAProjectWithoutAnyCheckOfItsOwnGetsOnlyTheTwentyTwoChecksOfThePlugin(): void
+    public function testAProjectWithoutAnyCheckOfItsOwnGetsOnlyTheTwentyFiveChecksOfThePlugin(): void
     {
         self::assertSame([], $this->applicationReports($this->container()));
-        self::assertCount(22, $this->runner($this->container())->run());
+        self::assertCount(25, $this->runner($this->container())->run());
     }
 
     public function testTwoChecksWithTheSameIdentifierFailTheCompilationNamingTheIdentifierAndBothClasses(): void
@@ -94,7 +94,7 @@ final class HealthCheckContainerTest extends TestCase
     }
 
     /**
-     * @return list<HealthCheckReport> the reports of the checks of the application, without the twenty-two of the plugin
+     * @return list<HealthCheckReport> the reports of the checks of the application, without the twenty-five of the plugin
      */
     private function applicationReports(ContainerBuilder $container): array
     {

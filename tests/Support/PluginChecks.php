@@ -32,6 +32,9 @@ final class PluginChecks
         'shop.currencies',
         'shop.tax_zone',
         'shop.tax_rates',
+        'shop.products_without_price',
+        'shop.products_without_image',
+        'shop.products_out_of_stock',
     ];
 
     public static function ships(string $identifier): bool

@@ -25,7 +25,11 @@ use Tmonier\SyliusPlatformHealthPlugin\Environment\CachePoolCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\WritableDirsCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\AppDebugCheck;
 use Tmonier\SyliusPlatformHealthPlugin\ScheduledTasks\DbalHeartbeatStore;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\DbalCatalogReader;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\DbalShopConfigurationReader;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\ProductsOutOfStockCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\ProductsWithoutImageCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\ProductsWithoutPriceCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\CurrenciesCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\LocalesCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\PaymentMethodsCheck;
@@ -376,6 +380,22 @@ return static function (Symfony\Component\DependencyInjection\Loader\Configurato
     ] as $name => $check) {
         $services->set('tmonier_sylius_platform_health.shop.' . $name, $check)
             ->args([service('tmonier_sylius_platform_health.shop.configuration_reader')])
+            ->autoconfigure()
+        ;
+    }
+
+    // Catalog probes (US-301): one aggregated result per probe, bounded SQL on the default connection, read-only.
+    $services->set('tmonier_sylius_platform_health.shop.catalog_reader', DbalCatalogReader::class)
+        ->args([service('doctrine.dbal.default_connection')])
+    ;
+
+    foreach ([
+        'products_without_price' => ProductsWithoutPriceCheck::class,
+        'products_without_image' => ProductsWithoutImageCheck::class,
+        'products_out_of_stock' => ProductsOutOfStockCheck::class,
+    ] as $name => $check) {
+        $services->set('tmonier_sylius_platform_health.shop.' . $name, $check)
+            ->args([service('tmonier_sylius_platform_health.shop.catalog_reader')])
             ->autoconfigure()
         ;
     }

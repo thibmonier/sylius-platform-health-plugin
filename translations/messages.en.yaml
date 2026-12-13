@@ -106,6 +106,18 @@ tmonier_platform_health:
             ok: 'Every enabled channel has a tax rate for its default tax zone.'
             some: '{1} One enabled channel has no tax rate for its default tax zone.|]1,Inf] %count% enabled channels have no tax rate for their default tax zone.'
             over: 'More than %max% enabled channels have no tax rate for their default tax zone.'
+        products_without_price:
+            ok: 'Every enabled product has a price on each channel where it is published.'
+            some: '{1} One enabled product has no price.|]1,Inf] %count% enabled products have no price.'
+            over: 'More than %max% enabled products have no price.'
+        products_without_image:
+            ok: 'Every enabled product has an image.'
+            some: '{1} One enabled product has no image.|]1,Inf] %count% enabled products have no image.'
+            over: 'More than %max% enabled products have no image.'
+        products_out_of_stock:
+            ok: 'Every enabled product can be ordered: none is out of stock.'
+            some: '{1} One enabled product is out of stock.|]1,Inf] %count% enabled products are out of stock.'
+            over: 'More than %max% enabled products are out of stock.'
     category:
         environment: Environment
         data: Data

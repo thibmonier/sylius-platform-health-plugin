@@ -106,6 +106,18 @@ tmonier_platform_health:
             ok: 'Chaque canal activé a un taux de taxe pour sa zone de taxe par défaut.'
             some: '{1} Un canal activé n''a aucun taux de taxe pour sa zone de taxe par défaut.|]1,Inf] %count% canaux activés n''ont aucun taux de taxe pour leur zone de taxe par défaut.'
             over: 'Plus de %max% canaux activés n''ont aucun taux de taxe pour leur zone de taxe par défaut.'
+        products_without_price:
+            ok: 'Chaque produit activé a un prix sur chaque canal où il est publié.'
+            some: '{1} Un produit activé sans prix.|]1,Inf] %count% produits activés sans prix.'
+            over: 'Plus de %max% produits activés sans prix.'
+        products_without_image:
+            ok: 'Chaque produit activé a une image.'
+            some: '{1} Un produit activé sans image.|]1,Inf] %count% produits activés sans image.'
+            over: 'Plus de %max% produits activés sans image.'
+        products_out_of_stock:
+            ok: 'Chaque produit activé peut être commandé : aucun n''est en rupture de stock.'
+            some: '{1} Un produit activé en rupture de stock.|]1,Inf] %count% produits activés en rupture de stock.'
+            over: 'Plus de %max% produits activés en rupture de stock.'
     category:
         environment: Environnement
         data: Données
