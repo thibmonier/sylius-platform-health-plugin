@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
 ### Added
 - Three catalog probes (US-301, EPIC-22), category `shop`, `warning`: `shop.products_without_price`, `shop.products_without_image`, `shop.products_out_of_stock` for **enabled** products without a channel price on a channel where they are published, without image, or whose enabled variants are all tracked and out of stock (on hand minus on hold at zero or less; Sylius has no backorder flag). One aggregated result per probe: the summary gives the number, the detail splits it by channel, the link opens the product grid, above 500 products the summary says "More than 500" without counting. One read-only bounded SQL query each through the new `CatalogReaderInterface` (DBAL implementation, no entity loaded, no `COUNT`; MySQL, MariaDB and PostgreSQL). English and French translations (`tmonier_platform_health.shop.*`); README (English and French) "Catalog probes".
 - Six shop probes (US-300, EPIC-22), category `shop`: `shop.payment_methods`, `shop.shipping_methods`, `shop.locales`, `shop.currencies` (`critical`) and `shop.tax_zone`, `shop.tax_rates` (`warning`) for an **enabled** channel without an enabled payment method, an enabled non-archived shipping method, a locale, a currency, a default tax zone, or a tax rate for its default tax zone. One aggregated result per probe: the detail names the channels (five at most), the link opens the filtered administration grid, above 500 channels the summary says "More than 500" without counting. One read-only aggregated SQL query each through the new `ShopConfigurationReaderInterface` (DBAL implementation, no entity loaded, no `COUNT`; MySQL, MariaDB and PostgreSQL). English and French translations (`tmonier_platform_health.shop.*`); README (English and French) "Shop probes".
@@ -96,7 +98,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Shared short cache of the results (`cache_ttl`, 60 seconds by default, 0 disables it) and a "Refresh" action that ignores the cache and replaces it.
 - English and French translations of the page, README section and screenshots (the demonstration probes live in the test application).
 
-[Unreleased]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.4.0...v0.5.0
