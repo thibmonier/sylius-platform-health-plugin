@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Tmonier\SyliusPlatformHealthPlugin\Unit\Console;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 use Tests\Tmonier\SyliusPlatformHealthPlugin\Support\BuildsHealthCommand;
@@ -70,6 +71,85 @@ final class HealthCheckCommandTest extends TestCase
         $tester = $this->tester($this->check('shop.channels', HealthCategory::Shop, HealthStatus::Critical));
 
         self::assertSame(2, $tester->execute([]));
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param list<HealthStatus>   $statuses one check per status, each in its own category in the order Environment, Data, Shop
+     */
+    #[DataProvider('failOnThresholds')]
+    public function testTheFailOnThresholdDecidesTheExitCode(array $options, array $statuses, int $expected): void
+    {
+        $categories = [HealthCategory::Environment, HealthCategory::Data, HealthCategory::Shop];
+        $checks = [];
+        foreach ($statuses as $index => $status) {
+            $checks[] = $this->check('check.' . $index, $categories[$index], $status);
+        }
+
+        self::assertSame($expected, $this->tester(...$checks)->execute($options));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, list<HealthStatus>, int}>
+     */
+    public static function failOnThresholds(): iterable
+    {
+        yield 'critical: all ok' => [['--fail-on' => 'critical'], [HealthStatus::Ok], 0];
+        yield 'critical: a warning' => [['--fail-on' => 'critical'], [HealthStatus::Ok, HealthStatus::Warning], 0];
+        yield 'critical: two unknown' => [['--fail-on' => 'critical'], [HealthStatus::Ok, HealthStatus::Unknown, HealthStatus::Unknown], 0];
+        yield 'critical: a critical' => [['--fail-on' => 'critical'], [HealthStatus::Ok, HealthStatus::Critical], 2];
+        yield 'critical: a critical among the others' => [['--fail-on' => 'critical'], [HealthStatus::Unknown, HealthStatus::Warning, HealthStatus::Critical], 2];
+        yield 'warning: all ok' => [['--fail-on' => 'warning'], [HealthStatus::Ok], 0];
+        yield 'warning: a warning' => [['--fail-on' => 'warning'], [HealthStatus::Ok, HealthStatus::Warning], 1];
+        yield 'warning: an unknown' => [['--fail-on' => 'warning'], [HealthStatus::Ok, HealthStatus::Unknown], 1];
+        yield 'warning: a critical' => [['--fail-on' => 'warning'], [HealthStatus::Ok, HealthStatus::Critical], 2];
+        yield 'no option: an unknown' => [[], [HealthStatus::Ok, HealthStatus::Unknown], 1];
+    }
+
+    public function testTheFailOnThresholdChangesNeitherTheTextNorTheJsonOutput(): void
+    {
+        $checks = [
+            $this->check('plugins.demo', HealthCategory::Plugins, HealthStatus::Unknown),
+            $this->check('data.connection', HealthCategory::Data, HealthStatus::Warning),
+        ];
+        $default = $this->tester(...$checks);
+        $default->execute(['--format' => 'json']);
+        $strict = $this->tester(...$checks);
+        $strict->execute(['--format' => 'json', '--fail-on' => 'critical']);
+
+        self::assertSame($default->getDisplay(), $strict->getDisplay());
+    }
+
+    public function testFailOnCriticalKeepsListingTheUnknownChecks(): void
+    {
+        $tester = $this->tester(
+            $this->check('plugins.first', HealthCategory::Plugins, HealthStatus::Unknown),
+            $this->check('plugins.second', HealthCategory::Plugins, HealthStatus::Unknown),
+        );
+
+        $tester->execute(['--fail-on' => 'critical']);
+
+        self::assertStringContainsString('plugins.first', $tester->getDisplay());
+        self::assertStringContainsString('plugins.second', $tester->getDisplay());
+    }
+
+    public function testFailOnCriticalCountsOnlyTheChecksOfTheRetainedCategory(): void
+    {
+        $tester = $this->tester(
+            $this->check('data.connection', HealthCategory::Data, HealthStatus::Warning),
+            $this->check('shop.channels', HealthCategory::Shop, HealthStatus::Critical),
+        );
+
+        self::assertSame(0, $tester->execute(['--category' => ['data'], '--fail-on' => 'critical']));
+    }
+
+    public function testAnUnknownFailOnExitsWithThreeAndListsTheAcceptedValues(): void
+    {
+        $tester = $this->tester($this->check('data.connection', HealthCategory::Data, HealthStatus::Ok));
+
+        self::assertSame(3, $tester->execute(['--fail-on' => 'foo']));
+        self::assertStringContainsString('foo', $tester->getDisplay());
+        self::assertStringContainsString('warning, critical', $tester->getDisplay());
     }
 
     public function testAnUnknownCategoryExitsWithThreeAndNamesTheRefusedValue(): void

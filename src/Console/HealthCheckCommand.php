@@ -48,6 +48,7 @@ final class HealthCheckCommand extends Command
             ->addOption('format', null, InputOption::VALUE_REQUIRED, 'Output format: text or json', 'text')
             ->addOption('category', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only the checks of this category (repeatable)')
             ->addOption('only', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only this check, by identifier (repeatable)')
+            ->addOption('fail-on', null, InputOption::VALUE_REQUIRED, 'Lowest status that fails the command: warning (a warning or an unknown exits 1) or critical (only a critical fails)', 'warning')
         ;
     }
 
