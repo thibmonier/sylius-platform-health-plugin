@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Tmonier\SyliusPlatformHealthPlugin\Support;
 
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Cache\QueryCacheProfile;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Result;
 use Doctrine\DBAL\Types\Type;
 
@@ -32,7 +30,7 @@ final class RecordingConnection extends Connection
     {
         $this->statements[] = $sql;
 
-        /** @var array<int<0, max>|string, ArrayParameterType|ParameterType|Type|string> $bound */
+        /** @var array<int<0, max>|string, Type|string> $bound */
         $bound = $types;
 
         return parent::executeQuery($sql, $params, $bound, $qcp);
