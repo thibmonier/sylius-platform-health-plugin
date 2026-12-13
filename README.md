@@ -217,8 +217,10 @@ The code is computed on the probes retained by the filters.
 | at least one `warning`, no `critical` | **1** |
 | at least one `unknown`, no `critical` (a probe that does not measure does not pass a CI gate in silence) | **1** |
 | at least one `critical`, whatever the others | **2** |
-| invalid option: unknown `--category`, `--only` that designates no probe, unknown `--format` | **3**, with a message that names the refused value |
+| invalid option: unknown `--category`, `--only` that designates no probe, unknown `--format`, unknown `--fail-on` | **3**, with a message that names the refused value |
 | no probe after valid filters (a known category without any probe) | **0**, with the message "No check matches the selection." |
+
+`--fail-on=warning|critical` chooses the threshold (`warning` by default: the table above, unchanged). With `--fail-on=critical`, a `warning` or an `unknown` exits **0** and only a `critical` exits **2**; the text or JSON output stays complete, only the exit code changes. The threshold counts the probes retained by the filters, so `--category=data --fail-on=critical` ignores a `critical` probe of another category. A value other than `warning` or `critical` exits **3** and the message lists the accepted values.
 
 3 is distinct from 2 on purpose: a typo in a CI job must not read as "critical". A probe that throws is `unknown` (so 1): the exception goes to the application log, never to the output.
 
@@ -229,7 +231,7 @@ The code is computed on the probes retained by the filters.
 php bin/console tmonier:health:check --format=json > health.json || [ $? -eq 1 ]
 ```
 
-To fail only on `critical`, tolerate 1 as above. To fail on anything that is not `ok`, drop the `|| [ $? -eq 1 ]`.
+To fail only on `critical`, use `--fail-on=critical` (or tolerate 1 as above). To fail on anything that is not `ok`, drop the `|| [ $? -eq 1 ]`.
 
 ### As a cron
 

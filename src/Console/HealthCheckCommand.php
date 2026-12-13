@@ -26,6 +26,8 @@ final class HealthCheckCommand extends Command
 {
     private const FORMATS = ['text', 'json'];
 
+    private const FAIL_ON = ['warning', 'critical'];
+
     private readonly TextReport $textReport;
 
     private readonly JsonReport $jsonReport;
@@ -48,6 +50,7 @@ final class HealthCheckCommand extends Command
             ->addOption('format', null, InputOption::VALUE_REQUIRED, 'Output format: text or json', 'text')
             ->addOption('category', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only the checks of this category (repeatable)')
             ->addOption('only', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only this check, by identifier (repeatable)')
+            ->addOption('fail-on', null, InputOption::VALUE_REQUIRED, 'Lowest status that fails the command: warning (a warning or an unknown exits 1) or critical (only a critical fails)', 'warning')
         ;
     }
 
@@ -56,8 +59,9 @@ final class HealthCheckCommand extends Command
         $format = $this->scalarOption($input, 'format');
         $categories = $this->listOption($input, 'category');
         $only = $this->listOption($input, 'only');
+        $failOn = $this->scalarOption($input, 'fail-on');
 
-        $refused = $this->refusedChoice('--format', [$format], self::FORMATS) ?? $this->refusedChoice('--category', $categories, array_column(HealthCategory::cases(), 'value'));
+        $refused = $this->refusedChoice('--format', [$format], self::FORMATS) ?? $this->refusedChoice('--fail-on', [$failOn], self::FAIL_ON) ?? $this->refusedChoice('--category', $categories, array_column(HealthCategory::cases(), 'value'));
         if (null !== $refused) {
             return $this->refuse($output, $refused);
         }
@@ -68,7 +72,7 @@ final class HealthCheckCommand extends Command
             return $this->refuse($output, $this->translator->trans('tmonier_platform_health.console.invalid_only', ['%value%' => implode(', ', $unknownOnly)]));
         }
 
-        return $this->report($output, $format, $this->select($reports, $categories, $only));
+        return $this->report($output, $format, $this->select($reports, $categories, $only), 'critical' === $failOn);
     }
 
     /**
@@ -88,14 +92,14 @@ final class HealthCheckCommand extends Command
     /**
      * @param list<HealthCheckReport> $reports
      */
-    private function report(OutputInterface $output, string $format, array $reports): int
+    private function report(OutputInterface $output, string $format, array $reports, bool $criticalOnly): int
     {
         $lines = 'json' === $format ? [$this->jsonReport->render($reports, $this->clock->now())] : $this->textReport->lines($reports);
         foreach ($lines as $line) {
             $output->writeln($line, OutputInterface::OUTPUT_RAW);
         }
 
-        return (new Verdict($reports))->exitCode();
+        return (new Verdict($reports))->exitCode($criticalOnly);
     }
 
     /**

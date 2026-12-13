@@ -40,11 +40,14 @@ final readonly class Verdict
         return HealthStatus::Ok;
     }
 
-    public function exitCode(): int
+    /**
+     * @param bool $criticalOnly "--fail-on=critical": a "warning" or an "unknown" no longer fails the gate
+     */
+    public function exitCode(bool $criticalOnly = false): int
     {
         return match ($this->status()) {
             HealthStatus::Ok => self::EXIT_OK,
-            HealthStatus::Warning, HealthStatus::Unknown => self::EXIT_DEGRADED,
+            HealthStatus::Warning, HealthStatus::Unknown => $criticalOnly ? self::EXIT_OK : self::EXIT_DEGRADED,
             HealthStatus::Critical => self::EXIT_CRITICAL,
         };
     }
