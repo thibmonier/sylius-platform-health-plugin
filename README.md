@@ -156,6 +156,16 @@ Six probes of the `shop` category, registered by the plugin (nothing to declare)
 | `shop.tax_zone` | a default tax zone | `warning` | zones |
 | `shop.tax_rates` | a tax rate for its default tax zone | `warning` | tax rates |
 
+### Catalog probes
+
+Three more probes of the `shop` category, same rules (read-only, one bounded query each, MySQL, MariaDB and PostgreSQL, never a `COUNT`, nothing to declare). They look at **enabled products** only. Each non-`ok` result is **one result per probe** (`warning`): the summary gives the number ("7 enabled products have no price"), the detail splits it by channel (the channels where the product is published), the link opens the product grid, and above 500 products the summary says "More than 500" without counting.
+
+| Identifier | An enabled product... | Status | Link |
+|---|---|---|---|
+| `shop.products_without_price` | with no price (no channel pricing with an amount) on a channel where it is published | `warning` | products |
+| `shop.products_without_image` | with no image | `warning` | products |
+| `shop.products_out_of_stock` | whose enabled variants are all tracked and out of stock (on hand minus on hold at zero or less; Sylius has no backorder flag) | `warning` | products |
+
 ```yaml
 # config/packages/tmonier_sylius_platform_health.yaml
 tmonier_sylius_platform_health:

@@ -122,14 +122,14 @@ final class CatalogChecksTest extends KernelTestCase
 
     public function testAProductPricedOnOneChannelOnlyIsCountedOnTheOtherOne(): void
     {
-        $this->product('half priced', CatalogIssue::WithoutPrice, channels: [$this->b2b, $this->outlet], pricedOn: [$this->b2b]);
+        $this->product('half priced', null, channels: [$this->b2b, $this->outlet], pricedOn: [$this->b2b]);
 
         self::assertSame(['Outlet' => 1], $this->ours(CatalogIssue::WithoutPrice));
     }
 
     public function testAPriceOnAChannelWhereTheProductIsNotPublishedDoesNotCount(): void
     {
-        $this->product('priced elsewhere', CatalogIssue::WithoutPrice, channels: [$this->b2b], pricedOn: [$this->outlet]);
+        $this->product('priced elsewhere', null, channels: [$this->b2b], pricedOn: [$this->outlet]);
 
         self::assertSame(['B2B' => 1], $this->ours(CatalogIssue::WithoutPrice));
     }

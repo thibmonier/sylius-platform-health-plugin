@@ -156,6 +156,16 @@ Six sondes de la catégorie `shop`, enregistrées par le plugin (rien à déclar
 | `shop.tax_zone` | zone de taxe par défaut | `warning` | zones |
 | `shop.tax_rates` | taux de taxe pour sa zone de taxe par défaut | `warning` | taux de taxe |
 
+### Sondes de catalogue
+
+Trois autres sondes de la catégorie `shop`, mêmes règles (lecture seule, une requête bornée chacune, MySQL, MariaDB et PostgreSQL, jamais de `COUNT`, rien à déclarer). Seuls les **produits activés** sont examinés. Chaque résultat non `ok` est **un résultat par sonde** (`warning`) : le résumé donne le nombre (« 7 produits activés sans prix »), le détail le répartit par canal (les canaux où le produit est publié), le lien ouvre la grille des produits, et au-delà de 500 produits le résumé dit « Plus de 500 » sans compter.
+
+| Identifiant | Un produit activé... | Statut | Lien |
+|---|---|---|---|
+| `shop.products_without_price` | sans prix (aucun prix de canal renseigné) sur un canal où il est publié | `warning` | produits |
+| `shop.products_without_image` | sans image | `warning` | produits |
+| `shop.products_out_of_stock` | dont toutes les variantes activées sont suivies en stock et épuisées (stock disponible = en stock moins réservé, nul ou négatif ; Sylius n'a pas de drapeau de réassort) | `warning` | produits |
+
 ```yaml
 # config/packages/tmonier_sylius_platform_health.yaml
 tmonier_sylius_platform_health:
