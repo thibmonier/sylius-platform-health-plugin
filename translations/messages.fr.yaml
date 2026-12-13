@@ -80,6 +80,32 @@ tmonier_platform_health:
             not_yet: '%command% : pas encore de battement.'
             never_ran: '%command% ne s''est jamais lancée depuis le début de l''enregistrement.'
             unavailable: 'Les battements des tâches planifiées sont illisibles : lancer les migrations du plugin, voir le journal.'
+    shop:
+        channels: 'Canaux : %channels%.'
+        payment_methods:
+            ok: 'Chaque canal activé a un moyen de paiement activé.'
+            some: '{1} Un canal activé n''a aucun moyen de paiement activé.|]1,Inf] %count% canaux activés n''ont aucun moyen de paiement activé.'
+            over: 'Plus de %max% canaux activés n''ont aucun moyen de paiement activé.'
+        shipping_methods:
+            ok: 'Chaque canal activé a une méthode de livraison activée.'
+            some: '{1} Un canal activé n''a aucune méthode de livraison activée.|]1,Inf] %count% canaux activés n''ont aucune méthode de livraison activée.'
+            over: 'Plus de %max% canaux activés n''ont aucune méthode de livraison activée.'
+        locales:
+            ok: 'Chaque canal activé a une locale.'
+            some: '{1} Un canal activé n''a aucune locale.|]1,Inf] %count% canaux activés n''ont aucune locale.'
+            over: 'Plus de %max% canaux activés n''ont aucune locale.'
+        currencies:
+            ok: 'Chaque canal activé a une devise.'
+            some: '{1} Un canal activé n''a aucune devise.|]1,Inf] %count% canaux activés n''ont aucune devise.'
+            over: 'Plus de %max% canaux activés n''ont aucune devise.'
+        tax_zone:
+            ok: 'Chaque canal activé a une zone de taxe par défaut.'
+            some: '{1} Un canal activé n''a aucune zone de taxe par défaut.|]1,Inf] %count% canaux activés n''ont aucune zone de taxe par défaut.'
+            over: 'Plus de %max% canaux activés n''ont aucune zone de taxe par défaut.'
+        tax_rates:
+            ok: 'Chaque canal activé a un taux de taxe pour sa zone de taxe par défaut.'
+            some: '{1} Un canal activé n''a aucun taux de taxe pour sa zone de taxe par défaut.|]1,Inf] %count% canaux activés n''ont aucun taux de taxe pour leur zone de taxe par défaut.'
+            over: 'Plus de %max% canaux activés n''ont aucun taux de taxe pour leur zone de taxe par défaut.'
     category:
         environment: Environnement
         data: Données

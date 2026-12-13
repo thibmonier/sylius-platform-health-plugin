@@ -143,6 +143,19 @@ Sept sondes de la catégorie `data`, enregistrées par le plugin (rien à décla
 | `data.messenger_oldest` | depuis combien de temps attend le plus ancien message, lu par `MIN(available_at)` dans la table d'un transport **Doctrine** | `ok` ; `warning` au-delà de 15 min ; `critical` au-delà d'1 h (aucun worker ne consomme la file) ; `unknown` sans transport Doctrine |
 | `data.messenger_failed` | messages des transports d'échec, et transports qui n'en ont pas | `ok` ; `warning` dès un message en échec (critique au-delà de 100) ; `warning` qui nomme chaque transport **sans transport d'échec**, dont les messages en échec sont perdus |
 
+## Sondes de boutique
+
+Six sondes de la catégorie `shop`, enregistrées par le plugin (rien à déclarer), **en lecture seule** : une requête agrégée chacune sur la connexion Doctrine par défaut (jamais d'entité chargée, jamais de `COUNT`), valable sur MySQL, MariaDB et PostgreSQL. Seuls les **canaux activés** sont examinés. Chaque résultat non `ok` est **un résultat par sonde** : le détail nomme les canaux (cinq au plus, puis « … »), le lien ouvre la grille d'administration filtrée, et au-delà de 500 canaux le résumé dit « Plus de 500 » sans compter.
+
+| Identifiant | Un canal activé sans... | Statut | Lien |
+|---|---|---|---|
+| `shop.payment_methods` | moyen de paiement activé | `critical` | moyens de paiement |
+| `shop.shipping_methods` | méthode de livraison activée et non archivée | `critical` | méthodes de livraison |
+| `shop.locales` | aucune locale | `critical` | canaux |
+| `shop.currencies` | aucune devise | `critical` | canaux |
+| `shop.tax_zone` | zone de taxe par défaut | `warning` | zones |
+| `shop.tax_rates` | taux de taxe pour sa zone de taxe par défaut | `warning` | taux de taxe |
+
 ```yaml
 # config/packages/tmonier_sylius_platform_health.yaml
 tmonier_sylius_platform_health:

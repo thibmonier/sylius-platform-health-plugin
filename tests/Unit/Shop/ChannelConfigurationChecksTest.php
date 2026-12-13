@@ -44,9 +44,10 @@ final class ChannelConfigurationChecksTest extends TestCase
 
     /**
      * @param class-string<HealthCheckInterface> $class
+     * @param array<string, scalar>              $parameters
      */
     #[DataProvider('probes')]
-    public function testAShopWithoutAffectedChannelIsOkWithoutLink(string $class, ShopIssue $issue, string $identifier): void
+    public function testAShopWithoutAffectedChannelIsOkWithoutLink(string $class, ShopIssue $issue, string $identifier, HealthStatus $status, string $route, array $parameters): void
     {
         $result = $this->execute($class, new AffectedChannels());
 
@@ -72,9 +73,10 @@ final class ChannelConfigurationChecksTest extends TestCase
 
     /**
      * @param class-string<HealthCheckInterface> $class
+     * @param array<string, scalar>              $parameters
      */
     #[DataProvider('probes')]
-    public function testSeveralAffectedChannelsGiveOneAggregatedResult(string $class, ShopIssue $issue, string $identifier, HealthStatus $status): void
+    public function testSeveralAffectedChannelsGiveOneAggregatedResult(string $class, ShopIssue $issue, string $identifier, HealthStatus $status, string $route, array $parameters): void
     {
         $result = $this->execute($class, new AffectedChannels(['B2B', 'Outlet']));
 
@@ -84,9 +86,10 @@ final class ChannelConfigurationChecksTest extends TestCase
 
     /**
      * @param class-string<HealthCheckInterface> $class
+     * @param array<string, scalar>              $parameters
      */
     #[DataProvider('probes')]
-    public function testTheDetailNamesFiveChannelsThenAnEllipsis(string $class, ShopIssue $issue, string $identifier): void
+    public function testTheDetailNamesFiveChannelsThenAnEllipsis(string $class, ShopIssue $issue, string $identifier, HealthStatus $status, string $route, array $parameters): void
     {
         $result = $this->execute($class, new AffectedChannels(['A', 'B', 'C', 'D', 'E', 'F', 'G']));
 
@@ -96,9 +99,10 @@ final class ChannelConfigurationChecksTest extends TestCase
 
     /**
      * @param class-string<HealthCheckInterface> $class
+     * @param array<string, scalar>              $parameters
      */
     #[DataProvider('probes')]
-    public function testBeyondTheLimitTheSummarySaysMoreThanWithoutCounting(string $class, ShopIssue $issue, string $identifier, HealthStatus $status): void
+    public function testBeyondTheLimitTheSummarySaysMoreThanWithoutCounting(string $class, ShopIssue $issue, string $identifier, HealthStatus $status, string $route, array $parameters): void
     {
         $result = $this->execute($class, new AffectedChannels(['A', 'B', 'C', 'D', 'E', 'F'], true));
 
@@ -108,9 +112,10 @@ final class ChannelConfigurationChecksTest extends TestCase
 
     /**
      * @param class-string<HealthCheckInterface> $class
+     * @param array<string, scalar>              $parameters
      */
     #[DataProvider('probes')]
-    public function testTheProbeAsksItsOwnIssueOnce(string $class, ShopIssue $issue): void
+    public function testTheProbeAsksItsOwnIssueOnce(string $class, ShopIssue $issue, string $identifier, HealthStatus $status, string $route, array $parameters): void
     {
         $reader = new FakeShopConfigurationReader();
         (new $class($reader))->run();
@@ -120,9 +125,10 @@ final class ChannelConfigurationChecksTest extends TestCase
 
     /**
      * @param class-string<HealthCheckInterface> $class
+     * @param array<string, scalar>              $parameters
      */
     #[DataProvider('probes')]
-    public function testAReaderThatFailsGivesUnknownAndNothingSensitiveOnScreen(string $class, ShopIssue $issue, string $identifier): void
+    public function testAReaderThatFailsGivesUnknownAndNothingSensitiveOnScreen(string $class, ShopIssue $issue, string $identifier, HealthStatus $status, string $route, array $parameters): void
     {
         $logger = new RecordingLogger();
         $secret = 'SQLSTATE[HY000] mysql://root:hunter2@db.internal:3306/shop';
