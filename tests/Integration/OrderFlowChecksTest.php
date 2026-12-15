@@ -228,6 +228,19 @@ final class OrderFlowChecksTest extends KernelTestCase
         self::assertSame(1, $this->carts()->currentAbandoned - $before->currentAbandoned);
     }
 
+    public function testACartNeverUpdatedIsAbandonedFromItsCreation(): void
+    {
+        $before = $this->carts();
+        $this->cart($this->ago('3 hours'), null);
+        $this->cart($this->ago('59 minutes'), null);
+        $this->cart($this->ago('30 hours'), null);
+
+        $after = $this->carts();
+
+        self::assertSame(1, $after->currentAbandoned - $before->currentAbandoned);
+        self::assertSame(1, $after->previousAbandoned - $before->previousAbandoned);
+    }
+
     public function testTheWindowsStartAtTheirOldestInstantAndEndBeforeTheNextOne(): void
     {
         $before = $this->carts();
@@ -350,7 +363,9 @@ final class OrderFlowChecksTest extends KernelTestCase
         ?\DateTimeImmutable $createdAt = null,
     ): int {
         $created = $createdAt ?? $completedAt ?? $this->now();
+        $id = $this->nextId('sylius_order');
         $this->connection->insert('sylius_order', [
+            'id' => $id,
             'state' => $state,
             'items_total' => 1000,
             'adjustments_total' => 0,
@@ -367,18 +382,31 @@ final class OrderFlowChecksTest extends KernelTestCase
             'channel_id' => $channel->getId(),
         ], ['created_by_guest' => Types::BOOLEAN]);
 
-        return (int) $this->connection->lastInsertId();
+        return $id;
     }
 
-    private function cart(\DateTimeImmutable $createdAt, \DateTimeImmutable $touchedAt): void
+    /**
+     * Rows are put straight in the tables with an explicit identifier: PostgreSQL takes its identifiers from a sequence
+     * the raw INSERT does not use, and the rows live in a transaction that is rolled back.
+     */
+    private function nextId(string $table): int
+    {
+        $max = $this->connection->fetchOne('SELECT COALESCE(MAX(id), 0) FROM ' . $table);
+        \assert(\is_numeric($max));
+
+        return 1 + (int) $max;
+    }
+
+    private function cart(\DateTimeImmutable $createdAt, ?\DateTimeImmutable $touchedAt): void
     {
         $this->connection->insert('sylius_order', [
+            'id' => $this->nextId('sylius_order'),
             'state' => 'cart',
             'items_total' => 0,
             'adjustments_total' => 0,
             'total' => 0,
             'created_at' => $this->sql($createdAt),
-            'updated_at' => $this->sql($touchedAt),
+            'updated_at' => $touchedAt instanceof \DateTimeImmutable ? $this->sql($touchedAt) : null,
             'currency_code' => 'ZZZ',
             'locale_code' => 'zz_ZZ',
             'checkout_state' => 'cart',
@@ -392,6 +420,7 @@ final class OrderFlowChecksTest extends KernelTestCase
     private function payment(int $orderId, string $state, \DateTimeImmutable $updatedAt): void
     {
         $this->connection->insert('sylius_payment', [
+            'id' => $this->nextId('sylius_payment'),
             'currency_code' => 'ZZZ',
             'amount' => 1000,
             'state' => $state,
