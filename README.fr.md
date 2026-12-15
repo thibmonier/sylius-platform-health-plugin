@@ -166,6 +166,29 @@ Trois autres sondes de la catégorie `shop`, mêmes règles (lecture seule, une 
 | `shop.products_without_image` | sans image | `warning` | produits |
 | `shop.products_out_of_stock` | dont toutes les variantes activées sont suivies en stock et épuisées (stock disponible = en stock moins réservé, nul ou négatif ; Sylius n'a pas de drapeau de réassort) | `warning` | produits |
 
+### Sondes de flux de commandes
+
+Quatre autres sondes de la catégorie `shop`, mêmes règles (lecture seule, SQL borné sur la connexion par défaut, MySQL, MariaDB et PostgreSQL, aucune entité chargée, rien à déclarer). Les résumés ne donnent que des **comptes et des taux**, jamais un numéro de commande, un client ou un montant. L'heure vient de l'horloge injectée. Les commandes sont les commandes **`new`** dont la validation (fin du tunnel de commande) remonte à plus d'un délai ; les délais sont configurables car des conditions de paiement B2B à 30 ou 60 jours sont normales. Les seuils des deux taux sont fixes.
+
+| Identifiant | Mesure | `ok` | `warning` | `critical` | Lien |
+|---|---|---|---|---|---|
+| `shop.orders_unshipped` | commandes payées encore « prêtes » à expédier, validées depuis plus de `orders.unshipped_after_days` (3) | aucune | dès 1 | | commandes à l'état « new » (et le canal, s'il n'y en a qu'un) |
+| `shop.orders_unpaid` | commandes qui attendent encore leur paiement, validées depuis plus de `orders.unpaid_after_days` (30) | aucune | dès 1 | | idem |
+| `shop.payments_failed` | paiements mis à jour ces 24 dernières heures : échecs / (échecs + réussis) | moins de 3 échecs, ou moins de 20 % | dès 3 échecs et 20 % | dès 5 échecs et 50 % | paiements à l'état « failed » |
+| `shop.carts_abandoned` | paniers abandonnés / (paniers abandonnés + commandes passées) créés entre 24 h et 1 h, comparé aux 24 heures précédentes ; un panier est abandonné s'il n'a pas été touché depuis une heure | hausse de moins de 15 points, ou moins de 20 paniers dans une fenêtre (« trop peu de paniers pour comparer », sans taux) | hausse de 15 points ou plus | | aucun |
+
+Un résultat par sonde : le détail répartit le compte par canal (cinq au plus, puis « … »), et au-delà de 500 commandes le résumé dit « Plus de 500 » sans compter. Un panier déjà purgé par Sylius (`sylius:remove-expired-carts`, 2 jours par défaut) n'est pas compté : les deux fenêtres tiennent dans les 48 heures de vie d'un panier.
+
+```yaml
+# config/packages/tmonier_sylius_platform_health.yaml
+tmonier_sylius_platform_health:
+    orders:
+        unshipped_after_days: 3   # entier >= 1 : jours après la validation à partir desquels une commande payée non expédiée est signalée
+        unpaid_after_days: 30     # entier >= 1 : jours après la validation à partir desquels une commande impayée est signalée (à relever pour des conditions à 60 jours)
+```
+
+Une valeur inférieure à 1 refuse la configuration à la compilation du conteneur, avec un message qui nomme l'option.
+
 ```yaml
 # config/packages/tmonier_sylius_platform_health.yaml
 tmonier_sylius_platform_health:

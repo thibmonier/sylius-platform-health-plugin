@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Four order flow probes (US-302, EPIC-22), category `shop`: `shop.orders_unshipped` (paid orders still ready to ship) and `shop.orders_unpaid` (orders still awaiting payment), `warning` from one order whose checkout was completed more than `orders.unshipped_after_days` (default 3) or `orders.unpaid_after_days` (default 30) days ago; `shop.payments_failed`, `warning` from 3 failed payments and 20 % of the payments of the last 24 hours, `critical` from 5 and 50 %; `shop.carts_abandoned`, `warning` when the abandoned-cart rate rises by 15 points or more against the 24 hours before (at least 20 carts in each window, otherwise `ok` "too few carts to compare"). One aggregated result per probe, detail by channel, link to the order grid (state `new`, and the channel when only one) or to the payment grid (state `failed`). Counts and rates only, never an order number, a customer or an amount. Read-only bounded SQL through the new `OrderFlowReaderInterface` (DBAL implementation, no entity loaded, capped at 500; MySQL, MariaDB and PostgreSQL); the clock is injected. New options `orders.unshipped_after_days` and `orders.unpaid_after_days`, integers of 1 or more, refused at compilation with a message naming the option. English and French translations; README (English and French) "Order flow probes".
+
 ## [0.8.0] - 2026-12-13
 
 ### Added

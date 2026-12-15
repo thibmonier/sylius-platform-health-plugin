@@ -166,6 +166,29 @@ Three more probes of the `shop` category, same rules (read-only, one bounded que
 | `shop.products_without_image` | with no image | `warning` | products |
 | `shop.products_out_of_stock` | whose enabled variants are all tracked and out of stock (on hand minus on hold at zero or less; Sylius has no backorder flag) | `warning` | products |
 
+### Order flow probes
+
+Four more probes of the `shop` category, same rules (read-only, bounded SQL on the default connection, MySQL, MariaDB and PostgreSQL, no entity loaded, nothing to declare). The summaries give **counts and rates only**, never an order number, a customer or an amount. The time comes from the injected clock. The orders are the **new** orders whose checkout was completed more than a delay ago; the delays are configurable because B2B payment terms of 30 or 60 days are normal. The thresholds of the two rates are fixed.
+
+| Identifier | Measure | `ok` | `warning` | `critical` | Link |
+|---|---|---|---|---|---|
+| `shop.orders_unshipped` | paid orders still "ready" to ship, checkout completed more than `orders.unshipped_after_days` (3) ago | none | from 1 | | orders in state "new" (and the channel, when only one) |
+| `shop.orders_unpaid` | orders still awaiting their payment, checkout completed more than `orders.unpaid_after_days` (30) ago | none | from 1 | | same |
+| `shop.payments_failed` | payments updated in the last 24 hours: failed / (failed + completed) | under 3 failures, or under 20 % | from 3 failures and 20 % | from 5 failures and 50 % | payments in state "failed" |
+| `shop.carts_abandoned` | abandoned carts / (abandoned carts + placed orders) created between 24 h and 1 h ago, against the 24 hours before; a cart is abandoned when not touched for an hour | rise under 15 points, or fewer than 20 carts in a window ("too few carts to compare", no rate) | rise of 15 points or more | | none |
+
+One result per probe: the detail splits the count by channel (five at most, then "…"), and above 500 orders the summary says "More than 500" without counting. A cart that Sylius has already purged (`sylius:remove-expired-carts`, 2 days by default) is not counted, so the two windows fit in the 48 hours the cart lifetime keeps.
+
+```yaml
+# config/packages/tmonier_sylius_platform_health.yaml
+tmonier_sylius_platform_health:
+    orders:
+        unshipped_after_days: 3   # integer >= 1: days after the checkout from which a paid order not shipped is reported
+        unpaid_after_days: 30     # integer >= 1: days after the checkout from which an unpaid order is reported (raise it for 60-day terms)
+```
+
+A value below 1 refuses the configuration when the container is compiled, with a message that names the option.
+
 ```yaml
 # config/packages/tmonier_sylius_platform_health.yaml
 tmonier_sylius_platform_health:
