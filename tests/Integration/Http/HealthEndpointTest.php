@@ -12,7 +12,7 @@ use Tests\Tmonier\SyliusPlatformHealthPlugin\Support\Fixture\ProbeExecutions;
 
 /**
  * /health on the Sylius test application: fictitious tokens (tests/TestApplication/config/config.yaml), liveness off,
- * the probes of the test application (one of them is critical) and the twenty-five probes of the plugin.
+ * the probes of the test application (one of them is critical) and the twenty-nine probes of the plugin.
  */
 final class HealthEndpointTest extends WebTestCase
 {
@@ -71,7 +71,7 @@ final class HealthEndpointTest extends WebTestCase
         $body = json_decode($content, true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
         self::assertIsArray($body['checks']);
-        self::assertGreaterThan(25, \count($body['checks']));
+        self::assertGreaterThan(29, \count($body['checks']));
         $kernel = self::getContainer()->get('kernel');
         self::assertInstanceOf(Kernel::class, $kernel);
         foreach ([\PHP_VERSION, Kernel::VERSION, $kernel->getProjectDir(), 'sylius_channel', 'SQLSTATE', 'hunter2', '/admin', 'platform-health'] as $leak) {

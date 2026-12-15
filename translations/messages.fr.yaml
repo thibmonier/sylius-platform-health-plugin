@@ -118,6 +118,21 @@ tmonier_platform_health:
             ok: 'Chaque produit activé peut être commandé : aucun n''est en rupture de stock.'
             some: '{1} Un produit activé en rupture de stock.|]1,Inf] %count% produits activés en rupture de stock.'
             over: 'Plus de %max% produits activés en rupture de stock.'
+        orders_unshipped:
+            ok: 'Aucune commande payée n''attend son expédition depuis plus de %days% jours.'
+            some: '{1} Une commande payée non expédiée depuis plus de %days% jours.|]1,Inf] %count% commandes payées non expédiées depuis plus de %days% jours.'
+            over: 'Plus de %max% commandes payées non expédiées depuis plus de %days% jours.'
+        orders_unpaid:
+            ok: 'Aucune commande n''attend son paiement depuis plus de %days% jours.'
+            some: '{1} Une commande non payée depuis plus de %days% jours.|]1,Inf] %count% commandes non payées depuis plus de %days% jours.'
+            over: 'Plus de %max% commandes non payées depuis plus de %days% jours.'
+        payments_failed:
+            ok: 'Pas de vague de paiements en échec ces dernières 24 heures.'
+            some: '%failed% paiements en échec sur %total% ces dernières 24 heures (%rate% %).'
+        carts_abandoned:
+            ok: 'Le taux de paniers abandonnés est stable.'
+            too_few: 'Trop peu de paniers pour comparer le taux d''abandon aux 24 heures précédentes.'
+            rise: 'Le taux de paniers abandonnés passe de %previous% % à %current% % en 24 heures (+%points% points).'
     category:
         environment: Environnement
         data: Données

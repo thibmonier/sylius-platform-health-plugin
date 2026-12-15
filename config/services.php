@@ -25,14 +25,19 @@ use Tmonier\SyliusPlatformHealthPlugin\Environment\CachePoolCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\WritableDirsCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Environment\AppDebugCheck;
 use Tmonier\SyliusPlatformHealthPlugin\ScheduledTasks\DbalHeartbeatStore;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\CartsAbandonedCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\DbalCatalogReader;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\DbalOrderFlowReader;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\DbalShopConfigurationReader;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\ProductsOutOfStockCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\ProductsWithoutImageCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\ProductsWithoutPriceCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\CurrenciesCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\LocalesCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\OrdersUnpaidCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\OrdersUnshippedCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\PaymentMethodsCheck;
+use Tmonier\SyliusPlatformHealthPlugin\Shop\PaymentsFailedCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\ShippingMethodsCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\TaxRatesCheck;
 use Tmonier\SyliusPlatformHealthPlugin\Shop\TaxZoneCheck;
@@ -396,6 +401,31 @@ return static function (Symfony\Component\DependencyInjection\Loader\Configurato
     ] as $name => $check) {
         $services->set('tmonier_sylius_platform_health.shop.' . $name, $check)
             ->args([service('tmonier_sylius_platform_health.shop.catalog_reader')])
+            ->autoconfigure()
+        ;
+    }
+
+    // Order flow probes (US-302): one aggregated result per probe, bounded read-only SQL on the default connection, the clock injected.
+    $services->set('tmonier_sylius_platform_health.shop.order_flow_reader', DbalOrderFlowReader::class)
+        ->args([service('doctrine.dbal.default_connection')])
+    ;
+
+    foreach ([
+        'orders_unshipped' => [OrdersUnshippedCheck::class, '%tmonier_sylius_platform_health.orders.unshipped_after_days%'],
+        'orders_unpaid' => [OrdersUnpaidCheck::class, '%tmonier_sylius_platform_health.orders.unpaid_after_days%'],
+    ] as $name => [$check, $days]) {
+        $services->set('tmonier_sylius_platform_health.shop.' . $name, $check)
+            ->args([service('tmonier_sylius_platform_health.shop.order_flow_reader'), service('clock'), $days])
+            ->autoconfigure()
+        ;
+    }
+
+    foreach ([
+        'payments_failed' => PaymentsFailedCheck::class,
+        'carts_abandoned' => CartsAbandonedCheck::class,
+    ] as $name => $check) {
+        $services->set('tmonier_sylius_platform_health.shop.' . $name, $check)
+            ->args([service('tmonier_sylius_platform_health.shop.order_flow_reader'), service('clock')])
             ->autoconfigure()
         ;
     }

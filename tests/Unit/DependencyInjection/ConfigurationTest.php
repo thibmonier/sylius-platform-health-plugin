@@ -8,7 +8,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Tmonier\SyliusPlatformHealthPlugin\DependencyInjection\Configuration;
+use Tmonier\SyliusPlatformHealthPlugin\DependencyInjection\TmonierSyliusPlatformHealthExtension;
 
 final class ConfigurationTest extends TestCase
 {
@@ -41,6 +43,55 @@ final class ConfigurationTest extends TestCase
     {
         yield 'zero' => [0];
         yield 'negative' => [-5];
+    }
+
+    public function testTheOrderDelaysDefaultToThreeDaysToShipAndThirtyDaysToPay(): void
+    {
+        self::assertSame(['unshipped_after_days' => 3, 'unpaid_after_days' => 30], $this->process([])['orders']);
+    }
+
+    #[DataProvider('orderDelays')]
+    public function testAnOrderDelayOfOneDayOrMoreIsAccepted(string $option, int $days): void
+    {
+        self::assertSame($days, $this->process(['orders' => [$option => $days]])['orders'][$option]);
+    }
+
+    #[DataProvider('refusedOrderDelays')]
+    public function testAnOrderDelayBelowOneDayIsRefusedWithAMessageThatNamesTheOption(string $option, int $days): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/tmonier_sylius_platform_health\.orders\.' . $option . '/');
+
+        $this->process(['orders' => [$option => $days]]);
+    }
+
+    #[DataProvider('refusedOrderDelays')]
+    public function testTheContainerIsNotCompiledWithAnOrderDelayBelowOneDay(string $option, int $days): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/' . $option . '/');
+
+        (new TmonierSyliusPlatformHealthExtension())->load([['orders' => [$option => $days]]], new ContainerBuilder());
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function orderDelays(): iterable
+    {
+        yield 'unshipped, one day' => ['unshipped_after_days', 1];
+        yield 'unpaid, 60 days' => ['unpaid_after_days', 60];
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function refusedOrderDelays(): iterable
+    {
+        yield 'unshipped, zero' => ['unshipped_after_days', 0];
+        yield 'unshipped, negative' => ['unshipped_after_days', -3];
+        yield 'unpaid, zero' => ['unpaid_after_days', 0];
+        yield 'unpaid, negative' => ['unpaid_after_days', -30];
     }
 
     public function testTheAccessRoleDefaultsToTheRoleOfEveryAdministrator(): void
@@ -192,11 +243,11 @@ final class ConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{access: array{role: string}, history: array{retention_days: int}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}}
+     * @return array{access: array{role: string}, orders: array{unshipped_after_days: int, unpaid_after_days: int}, history: array{retention_days: int}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}}
      */
     private function process(array $config): array
     {
-        /** @var array{access: array{role: string}, history: array{retention_days: int}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}} $processed */
+        /** @var array{access: array{role: string}, orders: array{unshipped_after_days: int, unpaid_after_days: int}, history: array{retention_days: int}, http: array{token: ?string, detail_token: ?string, liveness: bool, rate_limit: int}, data: array{connection_warning_ms: int, messenger: array<string, int>, table_growth: array<string, int>}, scheduled_tasks: array{heartbeats: array<string, string>, warning_beats: int, critical_beats: int}} $processed */
         $processed = (new Processor())->processConfiguration(new Configuration(), [$config]);
 
         return $processed;
