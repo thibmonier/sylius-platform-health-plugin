@@ -118,6 +118,21 @@ tmonier_platform_health:
             ok: 'Every enabled product can be ordered: none is out of stock.'
             some: '{1} One enabled product is out of stock.|]1,Inf] %count% enabled products are out of stock.'
             over: 'More than %max% enabled products are out of stock.'
+        orders_unshipped:
+            ok: 'No paid order has been waiting to be shipped for more than %days% days.'
+            some: '{1} One paid order has not been shipped for more than %days% days.|]1,Inf] %count% paid orders have not been shipped for more than %days% days.'
+            over: 'More than %max% paid orders have not been shipped for more than %days% days.'
+        orders_unpaid:
+            ok: 'No order has been waiting for its payment for more than %days% days.'
+            some: '{1} One order has not been paid for more than %days% days.|]1,Inf] %count% orders have not been paid for more than %days% days.'
+            over: 'More than %max% orders have not been paid for more than %days% days.'
+        payments_failed:
+            ok: 'No wave of failed payments in the last 24 hours.'
+            some: '%failed% payments failed out of %total% in the last 24 hours (%rate% %).'
+        carts_abandoned:
+            ok: 'The rate of abandoned carts is stable.'
+            too_few: 'Too few carts to compare the rate of abandoned carts with the previous 24 hours.'
+            rise: 'The rate of abandoned carts rose from %previous% % to %current% % in 24 hours (+%points% points).'
     category:
         environment: Environment
         data: Data

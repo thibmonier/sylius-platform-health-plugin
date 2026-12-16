@@ -43,7 +43,7 @@ abstract readonly class CatalogCheck implements HealthCheckInterface
         return new HealthResult(
             $issue->severity(),
             $this->summary($issue, $found),
-            $this->detail($found),
+            ChannelNames::detail($found->perChannel, $found->beyondLimit),
             $issue->action(),
         );
     }
@@ -55,21 +55,5 @@ abstract readonly class CatalogCheck implements HealthCheckInterface
         }
 
         return new TranslatableMessage($issue->translationPrefix() . 'some', ['%count%' => $found->count]);
-    }
-
-    /**
-     * The channels with their count; beyond the limit the counts are partial, so only the names are given.
-     */
-    private function detail(CatalogFindings $found): ?TranslatableMessage
-    {
-        if ([] === $found->perChannel) {
-            return null;
-        }
-        $labels = [];
-        foreach ($found->perChannel as $channel => $count) {
-            $labels[] = $found->beyondLimit ? (string) $channel : \sprintf('%s (%d)', $channel, $count);
-        }
-
-        return new TranslatableMessage('tmonier_platform_health.shop.channels', ['%channels%' => ChannelNames::listed($labels)]);
     }
 }

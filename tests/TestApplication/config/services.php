@@ -72,6 +72,8 @@ return static function (ContainerConfigurator $container): void {
     $services->alias('tmonier_sylius_platform_health.test.shop.configuration_reader', 'tmonier_sylius_platform_health.shop.configuration_reader')->public();
     // US-301: the reader of the catalog probes.
     $services->alias('tmonier_sylius_platform_health.test.shop.catalog_reader', 'tmonier_sylius_platform_health.shop.catalog_reader')->public();
+    // US-302: the reader of the order flow probes.
+    $services->alias('tmonier_sylius_platform_health.test.shop.order_flow_reader', 'tmonier_sylius_platform_health.shop.order_flow_reader')->public();
     // US-309: the store of the history, to put rows in and read them back.
     $services->alias('tmonier_sylius_platform_health.test.history_store', 'tmonier_sylius_platform_health.history.store')->public();
 };

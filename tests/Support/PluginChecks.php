@@ -35,6 +35,10 @@ final class PluginChecks
         'shop.products_without_price',
         'shop.products_without_image',
         'shop.products_out_of_stock',
+        'shop.orders_unshipped',
+        'shop.orders_unpaid',
+        'shop.payments_failed',
+        'shop.carts_abandoned',
     ];
 
     public static function ships(string $identifier): bool
