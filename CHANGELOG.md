@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
 ### Added
 - Four order flow probes (US-302, EPIC-22), category `shop`: `shop.orders_unshipped` (paid orders still ready to ship) and `shop.orders_unpaid` (orders still awaiting payment), `warning` from one order whose checkout was completed more than `orders.unshipped_after_days` (default 3) or `orders.unpaid_after_days` (default 30) days ago; `shop.payments_failed`, `warning` from 3 failed payments and 20 % of the payments of the last 24 hours, `critical` from 5 and 50 %; `shop.carts_abandoned`, `warning` when the abandoned-cart rate rises by 15 points or more against the 24 hours before (at least 20 carts in each window, otherwise `ok` "too few carts to compare"). One aggregated result per probe, detail by channel, link to the order grid (state `new`, and the channel when only one) or to the payment grid (state `failed`). Counts and rates only, never an order number, a customer or an amount. Read-only bounded SQL through the new `OrderFlowReaderInterface` (DBAL implementation, no entity loaded, capped at 500; MySQL, MariaDB and PostgreSQL); the clock is injected. New options `orders.unshipped_after_days` and `orders.unpaid_after_days`, integers of 1 or more, refused at compilation with a message naming the option. English and French translations; README (English and French) "Order flow probes".
 
@@ -101,7 +103,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Shared short cache of the results (`cache_ttl`, 60 seconds by default, 0 disables it) and a "Refresh" action that ignores the cache and replaces it.
 - English and French translations of the page, README section and screenshots (the demonstration probes live in the test application).
 
-[Unreleased]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/thibmonier/sylius-platform-health-plugin/compare/v0.5.0...v0.6.0
